@@ -37,4 +37,8 @@ submissions/     submission files (CSVs git-ignored)
 |----|-------------|----|-----------|-------|
 | exp000 | Feature-group probe (LightGBM, ~100 feats): EMG-band / low-freq / IMU / all, ± session-norm | 0.571 / **0.596** (sess-norm) | – | EMG band carries most info; rest & pinch hardest |
 | exp001 | Adversarial validation: where in each segment were test windows cut? | – | – | Not onset (AUC 0.79); middle/late "hold" r≈0.5–0.8 matches (AUC≈0.5) |
-| exp002 | LightGBM 158 feats, test-like CV (1 window/segment @ r=0.6, ~50% rest), session-norm | **0.575** | – | pinch↔rest main confusion; hold-only training ≈ same (0.572) |
+| exp002 | LightGBM 158 feats, test-like CV (1 window/segment @ r=0.6, ~50% rest), session-norm | **0.575** | **0.715** | pinch↔rest main confusion; hold-only training ≈ same (0.572) |
+| exp003 | Why LB > CV? Per-session F1 + session-identification | – | – | Session F1 0.12–0.85; ~20 likely people (pairs like 1↔12); test files match train sessions (→ test people overlap train). Sessions with a train "twin": F1 0.645 vs 0.498 |
+| nb02 | LightGBM 158 feats, session-norm, 147 trees; new fold schemes (13 people, `src/folds.py`) | session **0.587** / person 0.436 / plain GKF 0.526 | – | Session CV (known people) is the LB proxy; person CV ≈ brand-new users |
+| exp004 | CNN (EMGNet, MPS) sweep: base / wider / rotation aug / epochs / regularization | best balance: F=128 → session 0.567 / person 0.408 | – | ≈ LightGBM alone; band rotation hurts session CV; ~1 min per 7-fold CV on MPS |
+| nb03 | CNN (EMGNet F=128, 40 ep, MPS) + blend with nb02 LightGBM (w_cnn=0.45) | CNN 0.567 / 0.408 → **blend 0.617 / 0.468** (session / person) | ? | Models agree on only 61% → blend +0.03 on both CVs. `submissions/nb03_ensemble.csv` |
