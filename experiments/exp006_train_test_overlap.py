@@ -7,6 +7,13 @@ integers) in all train files and look up the fingerprints of every test action.
 If a test action is a slice of a train recording, most of its fingerprints hit
 the same train file at a consistent row offset.
 
+COMPLIANCE: the competition rules forbid obtaining, reconstructing or using hidden
+test labels, and require suspected leakage to be reported privately to the host.
+This script therefore only DETECTS overlap (which test file / train file, how many
+actions) so it can be reported. It deliberately does not look up any labels, and
+nothing from it is used by our models or submissions. An earlier version also
+looked up the matched train labels; that analysis was removed on 2026-11-07.
+
 Run: python -u experiments/exp006_train_test_overlap.py 2>&1 | tee logs/exp006.log
 """
 import sys
@@ -82,47 +89,3 @@ found = per_action[per_action.match_share >= 0.5]
 print(f"\ntest actions found inside train recordings (≥50% aligned): {len(found)} / {len(per_action)}")
 if len(found):
     print(found.groupby(["test_file", "file"]).size().rename("n_actions").to_string())
-
-# ---------------------------------------------------------------- what do the matched actions tell us?
-from src.data import guided_segments, CLASSES  # noqa: E402
-
-if len(found):
-    seg = guided_segments(tr)
-    info = []
-    for aid, r in found.iterrows():
-        f, off = int(r.file), int(r.offset)
-        d = tr[tr.file_id == f].reset_index(drop=True)
-        n = (te.action_id == aid).sum()
-        rows_ = d.iloc[off:off + n]
-        labs = rows_.label.dropna().unique()
-        start_global = d.index[off]
-        # which guided segment does the window sit in, and where?
-        sg = seg[(seg.file_id == f)]
-        gstart = tr.index[tr.file_id == f][0] + off          # global row index of action start
-        s_ = sg[(sg.start <= gstart) & (sg.end > gstart)]
-        if len(s_):
-            s_ = s_.iloc[0]
-            t0 = rows_.t.iloc[0]
-            info.append((aid, labs[0] if len(labs) == 1 else "|".join(map(str, labs)), s_.label, s_.dur,
-                         t0 - s_.t0, (t0 - s_.t0) / max(s_.dur - 1.4, 1e-9), n))
-        else:
-            info.append((aid, "|".join(map(str, labs)), None, np.nan, np.nan, np.nan, n))
-    I = pd.DataFrame(info, columns=["action", "label_in_rows", "segment_label", "seg_dur", "start_offset_s", "rel_pos", "n"])
-    print("\nmatched actions: class counts (from the train labels):", I.segment_label.value_counts().to_dict())
-    print("window start offset inside its guided segment (seconds), by class:")
-    print(I.groupby(I.segment_label.eq("rest").map({True: "rest", False: "gesture"})).start_offset_s.describe().round(3).to_string())
-    print("relative position (0 = segment start, 1 = latest possible 1.4 s start), gestures:")
-    print(I[I.segment_label != "rest"].rel_pos.describe().round(3).to_string())
-    print("labels inside each window consistent with its segment:", (I.label_in_rows == I.segment_label).mean().round(3))
-
-    # how did our clean (leak-free) submissions do on these 60 actions? (in-sample: session 23 was in training)
-    truth = I.set_index("action").segment_label
-    for sub in ["exp002_lgbm_baseline", "nb02_lgbm", "nb03_cnn", "nb03_ensemble"]:
-        p = pd.read_csv(ROOT / f"submissions/{sub}.csv").set_index("action_id").gesture.reindex(truth.index)
-        from sklearn.metrics import f1_score
-        print(f"  {sub:22s} on the 60 matched actions: accuracy {np.mean(p.values == truth.values):.3f}, "
-              f"macro-F1 {f1_score(truth.values, p.values, average='macro'):.3f}")
-
-    # the other 50 actions of test file 3
-    rest50 = per_action[(per_action.test_file == 3) & (per_action.match_share < 0.5)].index
-    print(f"\ntest file 3: {len(rest50)} actions NOT found in train")
