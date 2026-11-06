@@ -1,0 +1,9 @@
+name: aura
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - llvm-openmp=23.1.5   # OpenMP runtime required by LightGBM/XGBoost on macOS
+  - pip
+  - pip:
+      - -r requirements.txt

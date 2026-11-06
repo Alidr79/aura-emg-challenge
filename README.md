@@ -18,9 +18,19 @@ submissions/     submission files (CSVs git-ignored)
 ```
 
 ## Setup
-1. Put `KAGGLE_API_TOKEN=...` in `.env` (git-ignored).
-2. `set -a; source .env; set +a`
-3. `kaggle competitions download -c $KAGGLE_COMPETITION -p data/raw`
+1. Create the environment (Python 3.12, all packages pinned):
+   ```bash
+   conda env create -f environment.yml
+   conda activate aura
+   ```
+   Python packages live in `requirements.txt` (pulled in by `environment.yml`);
+   conda-only deps (e.g. `llvm-openmp`) live in `environment.yml`.
+   After changing either file, update the env with
+   `conda env update -f environment.yml --prune`.
+2. Put `KAGGLE_API_TOKEN=...` in `.env` (git-ignored).
+3. `set -a; source .env; set +a`
+4. `kaggle competitions download -c $KAGGLE_COMPETITION -p data/raw && cd data/raw && unzip '*.zip' && rm *.zip`
+5. `python -I src/convert.py` (xlsx → `data/processed/*.parquet`)
 
 ## Experiment log
 | ID | Description | CV | Public LB | Notes |
