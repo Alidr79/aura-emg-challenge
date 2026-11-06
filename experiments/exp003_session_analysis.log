@@ -1,0 +1,73 @@
+== H1: per-session test-like macro-F1 ==
+count    28.000
+mean      0.556
+std       0.244
+min       0.121
+25%       0.339
+50%       0.625
+75%       0.779
+max       0.849
+sessions sorted by F1: {11: 0.12, 22: 0.18, 5: 0.23, 9: 0.24, 24: 0.25, 28: 0.26, 13: 0.29, 16: 0.36, 10: 0.36, 15: 0.4, 4: 0.45, 23: 0.5, 8: 0.57, 1: 0.62, 14: 0.63, 25: 0.66, 12: 0.68, 6: 0.72, 27: 0.74, 18: 0.77, 17: 0.78, 2: 0.78, 21: 0.78, 19: 0.82, 3: 0.84, 20: 0.85, 26: 0.85, 7: 0.85}
+
+Spearman correlation of session F1 with quality metrics:
+  hp_level                 rho=-0.38  p=0.046
+  lf_level                 rho=+0.13  p=0.520
+  rows                     rho=-0.47  p=0.012
+  rest_vs_gesture_level    rho=+0.48  p=0.011
+
+quality metrics: train sessions (quartiles) vs test files
+     hp_level  lf_level    rows
+25%      3.28      3.90  307.75
+50%      3.58      4.92  324.50
+75%      3.89      5.44  335.25
+   hp_level  lf_level   rows
+1      2.97      3.96  303.0
+2      3.70      4.87  344.0
+3      3.48      3.48  326.0
+4      3.08      3.65  321.0
+5      4.16      4.36  344.0
+
+== H2: session identification ==
+seen sessions (later windows of a known session): top-1 accuracy = 0.76  (chance 0.04)
+unseen train sessions -> how concentrated are predictions on one other session?
+      top_share  mean_pmax
+mean       0.78       0.90
+50%        0.85       0.92
+max        1.00       1.00
+most concentrated unseen sessions: ['16->15 (1.00)', '12->1 (1.00)', '1->12 (1.00)', '7->19 (1.00)', '20->3 (0.99)', '28->2 (0.99)']
+test files:
+     top_session  top_share  mean_pmax
+grp                                   
+1           25.0       0.90       0.93
+2           28.0       0.88       0.94
+3           23.0       0.60       0.94
+4           25.0       0.60       0.94
+5           16.0       0.95       0.94
+
+Spearman(session F1, twin concentration) rho=+0.19 p=0.330
+          count   mean  median
+has_twin                      
+False        17  0.498   0.499
+True         11  0.645   0.741
+
+session clusters linked by >=0.9 twin matches (20 groups):
+   [2, 27, 28]  mean F1 = 0.59
+   [1, 12]  mean F1 = 0.65
+   [15, 16]  mean F1 = 0.38
+   [7, 19]  mean F1 = 0.83
+   [3, 20]  mean F1 = 0.84
+   [10, 24]  mean F1 = 0.3
+   [18, 26]  mean F1 = 0.81
+   [4]  mean F1 = 0.45
+   [5]  mean F1 = 0.23
+   [6]  mean F1 = 0.72
+   [8]  mean F1 = 0.57
+   [9]  mean F1 = 0.24
+   [11]  mean F1 = 0.12
+   [13]  mean F1 = 0.29
+   [14]  mean F1 = 0.63
+   [17]  mean F1 = 0.78
+   [21]  mean F1 = 0.78
+   [22]  mean F1 = 0.18
+   [23]  mean F1 = 0.5
+   [25]  mean F1 = 0.66

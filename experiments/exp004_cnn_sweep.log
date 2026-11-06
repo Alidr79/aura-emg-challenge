@@ -1,0 +1,15 @@
+{'config': 'base (session-scaled)', 'session_f1': 0.57, 'twin_f1': 0.585, 'session_sec': 58, 'person_f1': 0.381, 'person_sec': 62}
+{'config': 'wide + rot 0.5 + 60 ep', 'session_f1': 0.559, 'twin_f1': 0.575, 'session_sec': 156, 'person_f1': 0.416, 'person_sec': 132}
+{'config': '+ band rotation p=0.5', 'session_f1': 0.533, 'twin_f1': 0.547, 'session_sec': 56, 'person_f1': 0.393, 'person_sec': 60}
+{'config': 'wider F=128', 'session_f1': 0.567, 'twin_f1': 0.584, 'session_sec': 84, 'person_f1': 0.408, 'person_sec': 83}
+{'config': '60 epochs', 'session_f1': 0.562, 'twin_f1': 0.572, 'session_sec': 78, 'person_f1': 0.389, 'person_sec': 78}
+{'config': 'no label smoothing, wd=0.05', 'session_f1': 0.556, 'twin_f1': 0.571, 'session_sec': 44, 'person_f1': 0.38, 'person_sec': 44}
+
+                              session_f1  twin_f1  session_sec  person_f1  person_sec
+config                                                                              
+base (session-scaled)             0.570    0.585           58      0.381          62
+wide + rot 0.5 + 60 ep            0.559    0.575          156      0.416         132
++ band rotation p=0.5             0.533    0.547           56      0.393          60
+wider F=128                       0.567    0.584           84      0.408          83
+60 epochs                         0.562    0.572           78      0.389          78
+no label smoothing, wd=0.05       0.556    0.571           44      0.380          44
