@@ -36,3 +36,5 @@ submissions/     submission files (CSVs git-ignored)
 | ID | Description | CV | Public LB | Notes |
 |----|-------------|----|-----------|-------|
 | exp000 | Feature-group probe (LightGBM, ~100 feats): EMG-band / low-freq / IMU / all, ± session-norm | 0.571 / **0.596** (sess-norm) | – | EMG band carries most info; rest & pinch hardest |
+| exp001 | Adversarial validation: where in each segment were test windows cut? | – | – | Not onset (AUC 0.79); middle/late "hold" r≈0.5–0.8 matches (AUC≈0.5) |
+| exp002 | LightGBM 158 feats, test-like CV (1 window/segment @ r=0.6, ~50% rest), session-norm | **0.575** | – | pinch↔rest main confusion; hold-only training ≈ same (0.572) |

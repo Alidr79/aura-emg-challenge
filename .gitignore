@@ -6,6 +6,7 @@ kaggle.json
 data/
 models/
 submissions/*.csv
+submissions/*.npy
 experiments/**/checkpoints/
 *.zip
 *.pt

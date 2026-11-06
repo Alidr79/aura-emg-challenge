@@ -1,0 +1,17 @@
+train windows: 14405 | test-like eval windows: 1615 (rest share 0.49)
+A all-pos raw          test-like macro-F1 = 0.553 | rest:0.77 fist:0.60 open:0.63 point:0.53 pinch:0.35 thumb-up:0.44
+B all-pos sessnorm     test-like macro-F1 = 0.575 | rest:0.76 fist:0.66 open:0.62 point:0.51 pinch:0.36 thumb-up:0.53
+C hold sessnorm        test-like macro-F1 = 0.572 | rest:0.79 fist:0.67 open:0.64 point:0.50 pinch:0.33 thumb-up:0.51
+
+best: B all-pos sessnorm
+confusion matrix (rows = true, cols = predicted):
+          rest  fist  open  point  pinch  thumb-up
+rest       619    14    30     24     82        29
+fist        20   100    10     10     10        15
+open        37     6   100      4      9         7
+point       48     4     5     79      5        20
+pinch       77     5     7      6     61         7
+thumb-up    34     7     6     23      8        87
+
+wrote /Users/ali/Documents/MyLearnings/aura-emg-challenge/submissions/exp002_lgbm_baseline.csv  | predicted class counts: {'rest': 170, 'point': 42, 'thumb-up': 41, 'pinch': 40, 'fist': 30, 'open': 25}
+per test file rest share: {1: 0.47, 2: 0.47, 3: 0.46, 4: 0.48, 5: 0.58}
