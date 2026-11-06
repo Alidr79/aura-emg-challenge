@@ -1,0 +1,12 @@
+EMG high-pass (20-115 Hz)              sn=0  macroF1=0.522  per-class=[0.4  0.61 0.65 0.54 0.46 0.47]
+EMG low-freq (<20 Hz)                  sn=0  macroF1=0.374  per-class=[0.29 0.54 0.47 0.32 0.3  0.33]
+IMU                                    sn=0  macroF1=0.425  per-class=[0.34 0.5  0.58 0.36 0.37 0.4 ]
+EMG hp + IMU                           sn=0  macroF1=0.551  per-class=[0.46 0.64 0.71 0.54 0.47 0.5 ]
+ALL                                    sn=0  macroF1=0.571  per-class=[0.47 0.69 0.72 0.56 0.48 0.5 ]
+EMG high-pass (20-115 Hz)              sn=1  macroF1=0.557  per-class=[0.41 0.7  0.65 0.51 0.54 0.54]
+EMG low-freq (<20 Hz)                  sn=1  macroF1=0.310  per-class=[0.24 0.42 0.39 0.26 0.26 0.29]
+IMU                                    sn=1  macroF1=0.405  per-class=[0.35 0.46 0.58 0.34 0.35 0.35]
+EMG hp + IMU                           sn=1  macroF1=0.579  per-class=[0.47 0.69 0.67 0.53 0.53 0.58]
+ALL                                    sn=1  macroF1=0.596  per-class=[0.48 0.74 0.69 0.56 0.54 0.58]
+
+[exited with code 0]

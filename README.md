@@ -35,3 +35,4 @@ submissions/     submission files (CSVs git-ignored)
 ## Experiment log
 | ID | Description | CV | Public LB | Notes |
 |----|-------------|----|-----------|-------|
+| exp000 | Feature-group probe (LightGBM, ~100 feats): EMG-band / low-freq / IMU / all, ± session-norm | 0.571 / **0.596** (sess-norm) | – | EMG band carries most info; rest & pinch hardest |
