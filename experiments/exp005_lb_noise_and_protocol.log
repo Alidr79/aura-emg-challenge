@@ -1,0 +1,29 @@
+== (A) how noisy is a public LB built from 5 sessions? ==
+
+public≈30% of test (~104 actions): F1 sd = 0.112 | ens−lgbm: mean +0.028, sd 0.038, P(ens scores ≤ lgbm − 0.005) = 0.18
+
+public≈50% of test (~174 actions): F1 sd = 0.106 | ens−lgbm: mean +0.029, sd 0.028, P(ens scores ≤ lgbm − 0.005) = 0.13
+
+== (B) protocol-aware decoding (macro-F1 on test-like windows) ==
+cv               person  session
+model decoding                  
+cnn   argmax      0.408    0.567
+      hungarian   0.448    0.611
+      sinkhorn    0.464    0.618
+ens   argmax      0.468    0.617
+      hungarian   0.483    0.629
+      sinkhorn    0.483    0.638
+lgbm  argmax      0.436    0.587
+      hungarian   0.441    0.594
+      sinkhorn    0.444    0.598
+per-class F1, ens + hungarian (session CV): {'rest': np.float64(0.78), 'fist': np.float64(0.71), 'open': np.float64(0.68), 'point': np.float64(0.55), 'pinch': np.float64(0.47), 'thumb-up': np.float64(0.59)}
+
+== (C) does test file 3 contain two sessions? ==
+train pairs merged → 2-means recovers the sessions: ARI median 1.00, ≥0.8 in 92% of pairs (1.0 = perfect split)
+same-person pairs: ARI median 0.11
+test file 1: n= 60 → cluster sizes [51, 9], between/within distance = 1.37
+test file 2: n= 58 → cluster sizes [37, 21], between/within distance = 1.29
+test file 3: n=110 → cluster sizes [86, 24], between/within distance = 1.50
+test file 4: n= 60 → cluster sizes [47, 13], between/within distance = 1.00
+test file 5: n= 60 → cluster sizes [56, 4], between/within distance = 1.53
+reference between/within: single train session median 1.35 | merged pair median 1.80
