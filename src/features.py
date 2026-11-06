@@ -140,6 +140,19 @@ def cached_extract(X: list[np.ndarray], name: str, n_jobs: int = N_JOBS) -> pd.D
     return F
 
 
+def session_normalize_ref(F: pd.DataFrame, groups, ref_mask=None) -> pd.DataFrame:
+    """Z-score every feature within its session, using statistics from the session's
+    *reference* windows only (train: one test-like window per segment; test: all
+    actions of the file). This keeps train and test normalised the same way even
+    though train sessions contain many more (overlapping) windows."""
+    groups = np.asarray(groups)
+    ref_mask = np.ones(len(F), bool) if ref_mask is None else np.asarray(ref_mask)
+    g = pd.Series(groups, index=F.index)
+    mu = F[ref_mask].groupby(g[ref_mask]).mean()
+    sd = F[ref_mask].groupby(g[ref_mask]).std().replace(0, 1).fillna(1)
+    return (F - mu.loc[groups].values) / (sd.loc[groups].values + 1e-9)
+
+
 def session_normalize(F: pd.DataFrame, groups) -> pd.DataFrame:
     """Z-score every feature within its session (file). Unsupervised: valid on test files too."""
     g = pd.Series(np.asarray(groups), index=F.index)

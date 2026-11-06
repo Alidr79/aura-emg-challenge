@@ -23,18 +23,23 @@ LGB_PARAMS = dict(
 )
 
 
-def _fit_predict(Xtr, ytr, Xva, params, threads, sample_weight=None):
+def _fit_predict(Xtr, ytr, Xva, params, threads, sample_weight=None, yva=None):
     clf = lgb.LGBMClassifier(**params, n_jobs=threads)
-    clf.fit(Xtr, ytr, sample_weight=sample_weight)
+    if yva is None:
+        clf.fit(Xtr, ytr, sample_weight=sample_weight)
+    else:  # record learning curves (loss per boosting round) on train and validation
+        clf.fit(Xtr, ytr, sample_weight=sample_weight, eval_X=(Xtr, Xva), eval_y=(ytr, yva),
+                eval_names=["train", "val"])
     return clf, clf.predict_proba(Xva)
 
 
 def lgb_cv(F: pd.DataFrame, y, groups, params=None, n_splits=7, workers=7, threads=1,
-           sample_weight=None, task="multiclass", folds=None):
+           sample_weight=None, task="multiclass", folds=None, record_curves=False):
     """Out-of-fold predictions with folds trained in parallel processes.
 
     `folds`: optional precomputed list of (train_idx, val_idx); default is
     GroupKFold(n_splits) over `groups` (one session never spans train and val).
+    `record_curves`: keep per-round train/val loss in each model's `evals_result_`.
 
     Returns (oof, models): oof is (n, n_classes) probabilities for multiclass
     or (n,) positive-class probabilities for task="binary".
@@ -46,7 +51,7 @@ def lgb_cv(F: pd.DataFrame, y, groups, params=None, n_splits=7, workers=7, threa
     sw = None if sample_weight is None else np.asarray(sample_weight)
     res = Parallel(n_jobs=workers, backend="loky")(
         delayed(_fit_predict)(F.iloc[tr], y[tr], F.iloc[va], params, threads,
-                              None if sw is None else sw[tr])
+                              None if sw is None else sw[tr], y[va] if record_curves else None)
         for tr, va in folds
     )
     n_cls = res[0][1].shape[1]
