@@ -1,0 +1,31 @@
+== 1. Riemannian tangent-space features + logistic regression ==
+LR tangent, global reference               session 0.488 → 0.586 (hungarian) | person 0.315 → 0.419
+LR tangent, per-session re-centred         session 0.540 → 0.565 (hungarian) | person 0.402 → 0.437
+== 2. LightGBM: baseline vs + Riemannian vs + rest-relative ==
+LGBM Fn (baseline)                         session 0.570 → 0.582 (hungarian) | person 0.421 → 0.428
+LGBM Fn + Riemannian                       session 0.659 → 0.657 (hungarian) | person 0.511 → 0.525
+LGBM Fn + rest-relative                    session 0.566 → 0.579 (hungarian) | person 0.413 → 0.406
+LGBM Fn + Riemannian + rest-relative       session 0.641 → 0.662 (hungarian) | person 0.520 → 0.506
+== blends (equal weights) ==
+LGBM(base) + CNN                           session 0.622 → 0.629 (hungarian) | person 0.456 → 0.480
+best LGBM + CNN                            session 0.671 → 0.673 (hungarian) | person 0.516 → 0.539
+best LGBM + CNN + LR-Riemann               session 0.675 → 0.674 (hungarian) | person 0.508 → 0.530
+best LGBM variant: LGBM Fn + Riemannian
+== 3a. drift diagnostic inside recordings (leave-one-out kNN, chance = 0.20) ==
+REST windows → which fifth of the recording? 0.41   (pure recording drift: same label)
+GESTURE windows → which gesture?               0.66   (gesture + drift, since reps are in blocks)
+== 3b. transductive label propagation inside each held-out recording (batch-only) ==
+best LGBM + CNN, + propagation α=0.5       session 0.634 → 0.672 (hungarian) | person 0.481 → 0.527
+best LGBM + CNN, + propagation α=0.8       session 0.526 → 0.652 (hungarian) | person 0.365 → 0.518
+                              variant  session_argmax  session_hungarian  person_argmax  person_hungarian
+        LR tangent, global reference           0.488              0.586          0.315             0.419
+  LR tangent, per-session re-centred           0.540              0.565          0.402             0.437
+                  LGBM Fn (baseline)           0.570              0.582          0.421             0.428
+                LGBM Fn + Riemannian           0.659              0.657          0.511             0.525
+             LGBM Fn + rest-relative           0.566              0.579          0.413             0.406
+LGBM Fn + Riemannian + rest-relative           0.641              0.662          0.520             0.506
+                    LGBM(base) + CNN           0.622              0.629          0.456             0.480
+                     best LGBM + CNN           0.671              0.673          0.516             0.539
+        best LGBM + CNN + LR-Riemann           0.675              0.674          0.508             0.530
+best LGBM + CNN, + propagation α=0.5           0.634              0.672          0.481             0.527
+best LGBM + CNN, + propagation α=0.8           0.526              0.652          0.365             0.518
