@@ -21,3 +21,7 @@ __pycache__/
 
 # os
 .DS_Store
+experiments/*.npy
+
+# live run logs (tail -f logs/<name>.log)
+logs/
