@@ -1,0 +1,22 @@
+# secrets
+.env
+kaggle.json
+
+# data & artifacts (too large / competition rules forbid redistribution)
+data/
+models/
+submissions/*.csv
+experiments/**/checkpoints/
+*.zip
+*.pt
+*.pth
+*.ckpt
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# os
+.DS_Store
