@@ -1,0 +1,18 @@
+14,405 train windows, 348 test actions, device mps, 10 s
+  session fold 0: F1 0.703 | 22 s
+  session fold 1: F1 0.468 | 34 s
+  session fold 2: F1 0.747 | 46 s
+  session fold 3: F1 0.672 | 58 s
+  session fold 4: F1 0.503 | 70 s
+  session fold 5: F1 0.484 | 82 s
+  session fold 6: F1 0.450 | 94 s
+session CV macro-F1 (notched CNN): 0.575   (notebook 03 CNN: session 0.567, person 0.408)
+  person fold 0: F1 0.186 | 106 s
+  person fold 1: F1 0.230 | 118 s
+  person fold 2: F1 0.694 | 130 s
+  person fold 3: F1 0.550 | 142 s
+  person fold 4: F1 0.565 | 154 s
+  person fold 5: F1 0.486 | 166 s
+  person fold 6: F1 0.318 | 178 s
+person CV macro-F1 (notched CNN): 0.431   (notebook 03 CNN: session 0.567, person 0.408)
+saved cnn_notched.npz | total 220 s
