@@ -1,0 +1,64 @@
+train: 14,405 windows (1615 test-like reference windows) | test: 348 actions, rows/action min 120 median 328
+=== 1. Per-recording statistics (train: reference windows, test: all actions) ===
+train sessions (distribution over 28 recordings):
+        n  logpow  dist_full  dist_full_struct  dist_mean_bands  dist_struct_mean_bands
+min  40.0    5.44       3.09              3.00             2.73                    2.34
+25%  59.0    6.62       4.05              3.66             4.01                    3.15
+50%  60.0    7.05       5.15              5.88             4.62                    4.62
+75%  60.0    7.80       6.46              7.44             5.92                    6.14
+max  60.0    8.90       7.37             10.27             7.06                    8.59
+test files:
+   rec   n  logpow  dist_full  dist_full_struct  dist_mean_bands  dist_struct_mean_bands
+test_1  60    6.03       3.44              3.12             2.74                    2.50
+test_2  58    7.33       5.88              7.45             5.18                    6.25
+test_3 110    6.84       7.30              8.30             7.11                    5.94
+test_4  60    6.20       3.78              3.35             3.01                    2.55
+test_5  60    8.41       6.10              9.97             5.60                    7.43
+  logpow                   test-file percentile within train sessions: 7% 57% 43% 7% 93%
+  dist_mean_bands          test-file percentile within train sessions: 4% 64% 100% 11% 68%
+  dist_struct_mean_bands   test-file percentile within train sessions: 4% 75% 71% 4% 86%
+=== 2. Adversarial validation: train recordings vs test recordings (AUC 0.5 = no systematic shift) ===
+  F raw (absolute hand-crafted)          AUC 0.473 ± 0.214
+  Fn (session z-scored, nb02/nb04)       AUC 0.478 ± 0.140
+  TG global tangent (nb05, absolute)     AUC 0.533 ± 0.211
+  TS re-centred tangent (nb05)           AUC 0.621 ± 0.191
+  most shifted single features (standardised mean difference test vs train, |SMD|):
+  F raw (absolute hand-crafted)          median |SMD| 0.25 | top: lf_logstd_6 0.88, hp_corr_8 0.80, lf_logstd_2 0.77, lf_logstd_7 0.77
+  Fn (session z-scored, nb02/nb04)       median |SMD| 0.00 | top: imu_logstd_az 0.00, imu_logstd_ay 0.00, imu_logstd_ax 0.00, imu_range_gz 0.00
+  TG global tangent (nb05, absolute)     median |SMD| 0.28 | top: rg_b20_45_22 0.74, rg_full_12 0.70, rg_full_34 0.69, rg_b95_120_47 0.68
+  TS re-centred tangent (nb05)           median |SMD| 0.06 | top: rt_full_16 0.49, rt_full_36 0.27, rt_b65_95_16 0.26, rt_b95_120_16 0.25
+=== 3. Mains peaks: dB above neighbouring bins (median over channels) ===
+train sessions:
+     50Hz  60Hz  70Hz  100Hz  120Hz
+min  -2.6  -2.3  -3.1   -1.8   -1.6
+50%   9.6  -0.3  -0.6   -0.0    0.2
+max  17.7  22.2   0.9    1.5   21.5
+test files:
+   rec  50Hz      60Hz  70Hz  100Hz  120Hz
+test_1   7.7 -0.800000  -1.0   -0.1   -0.3
+test_2  19.6 -1.600000  -0.6   -0.0   -0.2
+test_3  -1.2 15.300000  -1.2    0.4   11.9
+test_4  10.1 -1.100000  -0.4   -0.0   -0.2
+test_5   0.1 18.700001  -2.9   -1.2   12.0
+=== 4. Predicted class counts per test file (argmax, BEFORE protocol decoding) ===
+test file 1: 60 actions, protocol ≈ rest 30, each gesture 6
+   nb02 LGBM (Fn)          rest  25  fist   6  open   6 point   6 pinch   9 thumb   8 | mean max-prob 0.74
+   nb03 CNN                rest  30  fist   5  open   8 point   7 pinch   5 thumb   5 | mean max-prob 0.70
+   nb05 LGBM (Fn+TG+TS)    rest  31  fist   6  open   6 point   8 pinch   5 thumb   4 | mean max-prob 0.88
+test file 2: 58 actions, protocol ≈ rest 28, each gesture 6
+   nb02 LGBM (Fn)          rest  30  fist   2  open   8 point   3 pinch   7 thumb   8 | mean max-prob 0.63
+   nb03 CNN                rest  41  fist   2  open   2 point   3 pinch   0 thumb  10 | mean max-prob 0.81
+   nb05 LGBM (Fn+TG+TS)    rest  32  fist   5  open  13 point   2 pinch   5 thumb   1 | mean max-prob 0.67
+test file 3: 110 actions, protocol ≈ rest 55, each gesture 11
+   nb02 LGBM (Fn)          rest  49  fist  18  open   4 point  23 pinch  12 thumb   4 | mean max-prob 0.61
+   nb03 CNN                rest  69  fist   9  open   7 point  11 pinch   8 thumb   6 | mean max-prob 0.87
+   nb05 LGBM (Fn+TG+TS)    rest  60  fist  10  open  12 point  12 pinch  10 thumb   6 | mean max-prob 0.91
+test file 4: 60 actions, protocol ≈ rest 30, each gesture 6
+   nb02 LGBM (Fn)          rest  29  fist   7  open   6 point   6 pinch   6 thumb   6 | mean max-prob 0.79
+   nb03 CNN                rest  27  fist   9  open   7 point   5 pinch   8 thumb   4 | mean max-prob 0.81
+   nb05 LGBM (Fn+TG+TS)    rest  29  fist   6  open   6 point   6 pinch   7 thumb   6 | mean max-prob 0.93
+test file 5: 60 actions, protocol ≈ rest 30, each gesture 6
+   nb02 LGBM (Fn)          rest  35  fist   1  open   1 point   5 pinch   4 thumb  14 | mean max-prob 0.63
+   nb03 CNN                rest  26  fist   0  open   6 point  12 pinch  11 thumb   5 | mean max-prob 0.63
+   nb05 LGBM (Fn+TG+TS)    rest  27  fist   1  open   9 point   3 pinch  10 thumb  10 | mean max-prob 0.75
+agreement nb04 vs nb05 submission per test file: file 1: 97% file 2: 69% file 3: 79% file 4: 92% file 5: 65%

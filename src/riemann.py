@@ -17,6 +17,10 @@ The session mean M_s only needs UNLABELED windows of that person:
 """
 from __future__ import annotations
 
+import hashlib
+import inspect
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
@@ -50,6 +54,19 @@ def covariances(X: list[np.ndarray], n_jobs: int = -1) -> np.ndarray:
     parts = Parallel(n_jobs=n_jobs)(
         delayed(lambda xs: np.stack([window_covs(x) for x in xs]))([X[i] for i in c]) for c in chunks if len(c))
     return np.concatenate(parts)
+
+
+def cached_covariances(X: list[np.ndarray], name: str) -> np.ndarray:
+    """covariances() with an on-disk cache keyed by name + window_covs code + data fingerprint."""
+    key = hashlib.md5((inspect.getsource(window_covs) + str(len(X))
+                       + f"{X[0].sum():.6f}{X[-1].sum():.6f}").encode()).hexdigest()[:10]
+    p = Path(__file__).resolve().parents[1] / f"data/processed/features/covs_{name}_{key}.npy"
+    if p.exists():
+        return np.load(p)
+    C = covariances(X)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    np.save(p, C)
+    return C
 
 
 def _fn(C, f):
