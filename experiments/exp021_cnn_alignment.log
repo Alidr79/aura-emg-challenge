@@ -1,0 +1,10 @@
+[   10 s] 14,405 windows prepared
+[  183 s] session scale (current)  session argmax F1 0.577
+[  354 s] session scale (current)  person  argmax F1 0.417
+[  524 s] Euclidean alignment      session argmax F1 0.623
+[  693 s] Euclidean alignment      person  argmax F1 0.476
+=== scratch CNN (2 seeds), input alignment ===
+                         session argmax  person argmax
+session scale (current)           0.577          0.417
+Euclidean alignment               0.623          0.476
+[  693 s] done

@@ -1,0 +1,14 @@
+=== aligned CNN members and ensemble candidates (equal weights) ===
+                                 sess argmax  sess Hung  pers argmax  pers Hung   mean
+alone: EA CNN frozen (3 seeds)         0.563      0.589        0.491      0.503  0.536
+alone: EA CNN LP-FT (3 seeds)          0.673      0.696        0.548      0.562  0.620
+alone: EA CNN scratch (3 seeds)        0.635      0.651        0.498      0.499  0.571
+alone: CNN frozen (3 seeds)            0.541      0.574        0.485      0.525  0.531
+alone: CNN LP-FT (3 seeds)             0.634      0.672        0.485      0.563  0.589
+B (exp018, LB 0.888)                   0.761      0.774        0.631      0.651  0.704
+B, CNNs -> EA CNNs                     0.767      0.780        0.635      0.658  0.710
+B + EA scratch                         0.767      0.769        0.632      0.651  0.705
+B, CNNs -> EA CNNs + EA scratch        0.771      0.772        0.627      0.656  0.707
+B + all 3 EA CNNs                      0.775      0.778        0.646      0.663  0.715
+[    0 s] chosen: B + all 3 EA CNNs (12 members, mean 0.715)
+[    0 s] saved exp024_ensemble_C.csv (Hungarian only): agreement with B 96.3%

@@ -1,0 +1,46 @@
+[    3 s] 1615 evaluation windows, 348 test actions, ensemble C: 12 members: ['LGBM covariance', 'CNN frozen (3 seeds)', 'CNN LP-FT (3 seeds)', 'ExtraTrees', 'SVM', 'kNN', 'MLP', 'ET covariance', 'SVM covariance', 'EA CNN frozen (3 seeds)', 'EA CNN LP-FT (3 seeds)', 'EA CNN scratch (3 seeds)']
+[   36 s] session: methods done
+[   69 s] person: methods done
+
+=== per-file adaptation methods (macro-F1, protocol decoding in every row) ===
+                                            person  session   mean
+B: Hungarian only (LB 0.888)                 0.651    0.774  0.712
+B: self-training                             0.676    0.785  0.731
+C: Hungarian only                            0.663    0.778  0.720
+C: EM in train-fold LDA space (exp013)       0.674    0.783  0.728
+C: transductive ET-cov inside the ensemble   0.666    0.775  0.720
+C: self-training (src/adapt.py)              0.693    0.791  0.742
+
+=== self-training robustness over 24 settings (gain over Hungarian only) ===
+      gain session  gain person
+mean         0.007        0.023
+min         -0.007        0.011
+25%          0.006        0.017
+50%          0.007        0.021
+max          0.014        0.037
+
+=== drift diagnostic: if the gain came from slow drift, removing the time trend would kill it ===
+                                                                       session  person
+self-training                                                            0.791   0.693
+self-training, time trend removed (fitted on windows decoded as rest)    0.794   0.696
+
+=== stress test: a file holding two sessions (self-training assumes ONE person per file) ===
+                                              session                       person              
+                                       Hungarian only self-training Hungarian only self-training
+merged (+ session truncated at end)             0.742         0.736          0.637         0.660
+merged (+ session truncated at random)          0.758         0.748          0.649         0.661
+merged (+ session truncated at start)           0.748         0.737          0.643         0.647
+[  129 s] test file 1: 60 actions, self-trained, 4 changed
+[  130 s] test file 2: 58 actions, self-trained, 5 changed
+[  130 s] test file 3: 110 actions, Hungarian only (more than one session), 0 changed
+[  130 s] test file 4: 60 actions, self-trained, 2 changed
+[  130 s] test file 5: 60 actions, self-trained, 12 changed
+[  130 s] Hungarian-only decoding reproduces exp024_ensemble_C.csv: True
+[  130 s] saved exp022_C_selftrain.csv: 23 of 348 actions differ from C with Hungarian only, 24 differ from submission B (LB 0.888)
+gesture  rest  fist  open  point  pinch  thumb-up
+row_0                                            
+1          30     6     6      6      6         6
+2          28     6     6      6      6         6
+3          55    11    11     11     11        11
+4          30     6     6      6      6         6
+5          30     6     6      6      6         6

@@ -1,0 +1,19 @@
+[    31 s] aligned external windows: EPN-612 137,700 | GRABMyo 214,914
+[    40 s] pretrain (EA) epoch 1/8: loss 1.570 | held-out PEOPLE accuracy EPN-612 0.930 | GRABMyo 0.426
+[    48 s] pretrain (EA) epoch 2/8: loss 1.155 | held-out PEOPLE accuracy EPN-612 0.949 | GRABMyo 0.503
+[    55 s] pretrain (EA) epoch 3/8: loss 1.032 | held-out PEOPLE accuracy EPN-612 0.960 | GRABMyo 0.513
+[    63 s] pretrain (EA) epoch 4/8: loss 0.958 | held-out PEOPLE accuracy EPN-612 0.956 | GRABMyo 0.498
+[    71 s] pretrain (EA) epoch 5/8: loss 0.904 | held-out PEOPLE accuracy EPN-612 0.959 | GRABMyo 0.514
+[    80 s] pretrain (EA) epoch 6/8: loss 0.858 | held-out PEOPLE accuracy EPN-612 0.964 | GRABMyo 0.515
+[    88 s] pretrain (EA) epoch 7/8: loss 0.820 | held-out PEOPLE accuracy EPN-612 0.964 | GRABMyo 0.527
+[    96 s] pretrain (EA) epoch 8/8: loss 0.798 | held-out PEOPLE accuracy EPN-612 0.965 | GRABMyo 0.521
+[    96 s] pretrained encoder: emgnet_ext_epn+grab_ea.pt
+[   528 s] seed 0 done
+[   898 s] seed 1 done
+[  1249 s] seed 2 done
+=== EA CNN members, 3 seeds, argmax F1 ===
+         session  person
+frozen     0.563   0.491
+lpft       0.673   0.548
+scratch    0.635   0.498
+[  1337 s] saved cnn_ea_{frozen,lpft,scratch}_3seeds.npz
