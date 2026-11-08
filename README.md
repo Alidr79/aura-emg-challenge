@@ -32,6 +32,26 @@ submissions/     submission files (CSVs git-ignored)
 4. `kaggle competitions download -c $KAGGLE_COMPETITION -p data/raw && cd data/raw && unzip '*.zip' && rm *.zip`
 5. `python -I src/convert.py` (xlsx → `data/processed/*.parquet`)
 
+## External data (pretraining, exp011+)
+Only public datasets whose license allows commercial use. Competition rules require a public
+disclosure (source, version, license) in the competition discussion before the deadline if they
+are used in the final solution.
+
+| Dataset | Version / DOI | License | Content |
+|---|---|---|---|
+| EMG-EPN-612 | Zenodo record 4421500, v2.1, [10.5281/zenodo.4421500](https://doi.org/10.5281/zenodo.4421500) | CC BY 4.0 | 612 people, Myo armband (8 ch, forearm, 200 Hz), rest / fist / open / pinch / wave-in / wave-out |
+| GRABMyo | PhysioNet v1.1.0, [10.13026/89dm-f662](https://doi.org/10.13026/89dm-f662) | CC BY 4.0 | 43 people × 3 days, 2048 Hz, forearm (8 bipolar) + wrist (6 bipolar) rings, 17 gestures |
+
+Download (≈ 15 GB; only the EPN JSON signal files are extracted, not the participant photos):
+```bash
+mkdir -p data/external/epn612 data/external/grabmyo
+curl -L -o data/external/epn612/EMG-EPN612_Dataset.zip "https://zenodo.org/records/4421500/files/EMG-EPN612%20Dataset.zip?download=1"
+curl -L -o data/external/grabmyo/grabmyo-1.1.0.zip "https://physionet.org/content/grabmyo/get-zip/1.1.0/"
+(cd data/external/epn612 && unzip -q EMG-EPN612_Dataset.zip "*.json")
+(cd data/external/grabmyo && unzip -q grabmyo-1.1.0.zip)
+```
+`src/external.py` converts both to our window format (1.4 s, 250 Hz, 8 channels, same preprocessing).
+
 ## Experiment log
 | ID | Description | CV | Public LB | Notes |
 |----|-------------|----|-----------|-------|
@@ -50,4 +70,7 @@ submissions/     submission files (CSVs git-ignored)
 | exp008 | Why did nb05 drop on the LB? Label-free diagnostics: adversarial validation per feature block, per-recording stats, mains peaks, prediction counts | – | – | Test files 3 & 5 are **60 Hz** mains (+ 120 Hz), file 2 has the strongest 50 Hz in the data; nb05's covariance sub-bands had **no notch**. LB simulation from CV: the drop has p ≈ 0.003 → not noise |
 | exp009 | **Stress tests** inside CV: two recordings normalised as one file, other window positions, unseen mains environment; 7 recipes incl. 50+60 Hz-notched versions | notched Fn+TG+TS: session **0.709** / person **0.587** (Hungarian) | – | nb05 beats nb04 under every stress (merged: 0.570 vs 0.412). Unseen mains environment breaks *every* recipe (≈0.2–0.27). Notch: person +0.026, 60 Hz sessions +0.06 |
 | exp010 | CNN retrained on mains-notched input (same config as nb03) | CNN 0.575 / 0.431 (nb03: 0.567 / 0.408) | – | `data/processed/oof/cnn_notched.npz`, ~4 min on MPS |
-| nb06 | **When the LB disagrees with CV**: noise simulation, adversarial check per file, mains spectra + filter hole, `notch_mains` fix, stress tests, CNN-as-independent-judge; notched covariance LightGBM + notched CNN + Hungarian | see notebook | ? | `submissions/nb06_notched_ens_protocol.csv` |
+| nb06 | **When the LB disagrees with CV**: noise simulation, adversarial check per file, mains spectra + filter hole, `notch_mains` fix, stress tests, CNN-as-independent-judge; notched covariance LightGBM + notched CNN + Hungarian | session **0.726** / person **0.585** | **0.777** ↑ | `submissions/nb06_notched_ens_protocol.csv` |
+| exp011 | **External pretraining**: CNN EMG encoder pretrained (supervised, one output block per dataset) on EMG-EPN-612 + GRABMyo (655 people, 352k windows, CC BY 4.0), then fine-tuned / frozen on ours | CNN: scratch 0.575 / 0.431 → fine-tuned **0.617** / 0.460, frozen 0.534 / **0.476**; ensemble person CV 0.585 → **0.613** | – | Held-out external people: EPN-612 95% (6 cl.). Modest gain, as in Raftery & Farina 2026; frozen features generalise across people best |
+| exp012 | Amplifying exp011: **LP-FT** (frozen → unlock, lr 1e-3) and **AdaBN** (per-person BatchNorm stats) | LP-FT CNN **0.627** / 0.472; AdaBN −0.05…−0.10 everywhere | – | Best ensemble member: frozen encoder (mean of 4 CV scores 0.654 → 0.669). AdaBN hurts because inputs are already session-scaled (negative result) |
+| nb07 | **Pretraining on 655 strangers**: license landscape, harmonising external data, live pretraining (95% on held-out EPN people), scratch vs frozen vs LP-FT, AdaBN, ensemble | session **0.729** / person **0.613** (nb06: 0.726 / 0.585) | ? | `submissions/nb07_pretrained_ens_protocol.csv`, 92% agreement with nb06 |
