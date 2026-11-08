@@ -145,6 +145,9 @@ class TrainCfg:
     aug: AugCfg = field(default_factory=AugCfg)
     seed: int = 0
     model_kw: dict = field(default_factory=dict)
+    init: str | None = None          # path to a pretrained state_dict (e.g. EMG encoder pretrained on external data)
+    init_skip: tuple = ("fc.", "imu.")  # layers that always start fresh: classifier and IMU branch
+    freeze: tuple = ()               # parameter-name prefixes kept fixed (e.g. pretrained EMG layers for a linear probe)
 
 
 @torch.no_grad()
@@ -152,6 +155,38 @@ def predict(model, X: torch.Tensor, crop: int = L_CROP, bs: int = 2048) -> np.nd
     model.eval()
     out = [torch.softmax(model(center_crop(X[i:i + bs], crop)), 1) for i in range(0, len(X), bs)]
     return torch.cat(out).float().cpu().numpy()
+
+
+@torch.no_grad()
+def predict_adabn(model, X: torch.Tensor, groups, ref_mask=None, crop: int = L_CROP) -> np.ndarray:
+    """AdaBN (Li et al. 2016): re-estimate every BatchNorm's mean/variance on each group's own
+    UNLABELED windows (one group = one person/session), then predict that group.
+
+    Unsupervised per-person normalisation inside the network. Batch mode: statistics from the
+    group's reference windows (default: all of them). Live mode: the same from a warm-up buffer.
+    """
+    import copy
+    groups = np.asarray(groups)
+    ref_mask = np.ones(len(groups), bool) if ref_mask is None else np.asarray(ref_mask)
+    base = copy.deepcopy(model.state_dict())
+    bns = [m for m in model.modules() if isinstance(m, nn.BatchNorm1d)]
+    out = np.zeros((len(groups), model.fc[-1].out_features), np.float32)
+    model.eval()
+    for g in np.unique(groups):
+        idx = np.flatnonzero(groups == g)
+        ref = idx[ref_mask[idx]]
+        model.load_state_dict(base)
+        for m in bns:                         # cumulative average over one pass of the reference windows
+            m.reset_running_stats(); m.momentum = None; m.train()
+        model(center_crop(X[torch.as_tensor(ref, device=X.device)], crop))
+        for m in bns:
+            m.eval()
+        xb = center_crop(X[torch.as_tensor(idx, device=X.device)], crop)
+        out[idx] = torch.softmax(model(xb), 1).float().cpu().numpy()
+    model.load_state_dict(base)
+    for m in bns:
+        m.momentum = 0.1
+    return out
 
 
 def train_model(Xtr, ytr, cfg: TrainCfg, Xva=None, yva=None, on_epoch=None, n_cls=6,
@@ -166,6 +201,14 @@ def train_model(Xtr, ytr, cfg: TrainCfg, Xva=None, yva=None, on_epoch=None, n_cl
     from tqdm.auto import tqdm
     torch.manual_seed(cfg.seed); np.random.seed(cfg.seed)
     model = EMGNet(n_cls=n_cls, **cfg.model_kw).to(DEVICE)
+    if cfg.init:                     # warm start: copy matching pretrained weights (EMG layers only by default)
+        own = model.state_dict()
+        sd = torch.load(cfg.init, map_location=DEVICE)
+        sd = {k: v for k, v in sd.items() if k in own and own[k].shape == v.shape and not k.startswith(cfg.init_skip)}
+        model.load_state_dict(sd, strict=False)
+    for name, prm in model.named_parameters():
+        if cfg.freeze and name.startswith(cfg.freeze):
+            prm.requires_grad_(False)
     cnt = np.bincount(ytr, minlength=n_cls)
     w = torch.tensor(len(ytr) / (n_cls * np.maximum(cnt, 1)), dtype=torch.float32, device=DEVICE)
     loss_fn = nn.CrossEntropyLoss(weight=w, label_smoothing=cfg.label_smoothing)

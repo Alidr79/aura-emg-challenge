@@ -12,6 +12,8 @@ scipy==1.18.1
 pyarrow==26.0.1
 openpyxl==3.1.5
 python-calamine==0.9.1
+wfdb==4.3.1            # reads PhysioNet WFDB records (external dataset GRABMyo)
+soundfile==0.14.0      # dependency of wfdb, pinned for reproducibility
 
 # Modeling
 scikit-learn==1.9.1
