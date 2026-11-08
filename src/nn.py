@@ -64,6 +64,31 @@ def session_scale(A: np.ndarray, sessions, ref_mask) -> np.ndarray:
     return A
 
 
+def euclidean_align(A: np.ndarray, sessions, ref_mask, n_emg: int = 8) -> np.ndarray:
+    """Euclidean Alignment (He & Wu 2019) of the EMG channels, per session.
+
+        R_s = mean over the session's reference windows of x x^T / L
+        x  <- R_s^{-1/2} x            (symmetric 'ZCA' whitening: channels stay close to the originals)
+
+    Afterwards every session's average spatial covariance is the identity: person-specific loudness AND
+    cross-channel structure are removed, the deep-learning counterpart of the Riemannian re-centring used
+    for the tree models. Needs only UNLABELED windows (test: the whole file; live: a warm-up buffer).
+    Any other channels (IMU, index >= n_emg) get the per-session median-RMS scaling of session_scale()."""
+    sessions = np.asarray(sessions)
+    ref_mask = np.asarray(ref_mask, bool)
+    A = session_scale(A, sessions, ref_mask) if A.shape[1] > n_emg else A.copy()
+    E = A[:, :n_emg].astype(np.float64)
+    for g in np.unique(sessions):
+        i = sessions == g
+        r = i & ref_mask
+        C = np.einsum("nct,ndt->cd", E[r], E[r]) / (r.sum() * E.shape[-1])
+        w, V = np.linalg.eigh(C)
+        W = (V / np.sqrt(np.maximum(w, 1e-12 * w.max()))) @ V.T
+        E[i] = np.einsum("cd,ndt->nct", W, E[i])
+    A[:, :n_emg] = E.astype(np.float32)
+    return A
+
+
 # --------------------------------------------------------------------------- model
 class EMGNet(nn.Module):
     """Two-branch CNN.
