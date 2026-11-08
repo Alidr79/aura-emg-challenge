@@ -1,0 +1,28 @@
+[   34 s] ET sqrt leaf3            alone 0.711/0.738 | 0.587/0.608 (mean 0.661) | ensemble gain +0.014 (31 s)
+[   66 s] ET sqrt leaf1            alone 0.707/0.745 | 0.590/0.608 (mean 0.663) | ensemble gain +0.011 (32 s)
+[   92 s] ET sqrt leaf10           alone 0.694/0.737 | 0.569/0.589 (mean 0.647) | ensemble gain +0.011 (27 s)
+[  143 s] ET 0.1 leaf3             alone 0.713/0.735 | 0.585/0.618 (mean 0.663) | ensemble gain +0.013 (51 s)
+[  160 s] ET log2 leaf3            alone 0.704/0.740 | 0.584/0.598 (mean 0.657) | ensemble gain +0.011 (17 s)
+[  173 s] ET sqrt leaf3 bal-sub    alone 0.697/0.731 | 0.569/0.593 (mean 0.647) | ensemble gain +0.010 (13 s)
+[  193 s] SVM C1 pca64             alone 0.709/0.696 | 0.549/0.541 (mean 0.624) | ensemble gain +0.013 (20 s)
+[  217 s] SVM C0.5 pca64           alone 0.692/0.696 | 0.543/0.552 (mean 0.621) | ensemble gain +0.013 (24 s)
+[  236 s] SVM C3 pca64             alone 0.710/0.683 | 0.549/0.551 (mean 0.623) | ensemble gain +0.012 (19 s)
+[  249 s] SVM C1 pca32             alone 0.703/0.737 | 0.544/0.566 (mean 0.638) | ensemble gain +0.018 (13 s)
+[  300 s] SVM C1 pca128            alone 0.683/0.674 | 0.516/0.543 (mean 0.604) | ensemble gain +0.007 (51 s)
+[  301 s] kNN k75 pca32            alone 0.584/0.679 | 0.447/0.535 (mean 0.561) | ensemble gain +0.016 (1 s)
+[  302 s] kNN k150 pca32           alone 0.546/0.672 | 0.420/0.536 (mean 0.543) | ensemble gain +0.013 (0 s)
+[  302 s] kNN k75 pca16            alone 0.545/0.678 | 0.440/0.534 (mean 0.549) | ensemble gain +0.014 (0 s)
+[  304 s] kNN k150 pca16           alone 0.538/0.664 | 0.424/0.533 (mean 0.540) | ensemble gain +0.010 (2 s)
+[  305 s] kNN k300 pca16           alone 0.482/0.649 | 0.391/0.513 (mean 0.509) | ensemble gain +0.007 (1 s)
+[  311 s] MLP 256 a1e-2            alone 0.696/0.707 | 0.535/0.586 (mean 0.631) | ensemble gain +0.012 (6 s)
+[  317 s] MLP 256 a1e-1            alone 0.693/0.711 | 0.533/0.589 (mean 0.631) | ensemble gain +0.011 (6 s)
+[  328 s] MLP 512-128 a1e-1        alone 0.717/0.724 | 0.552/0.584 (mean 0.644) | ensemble gain +0.020 (11 s)
+[  333 s] MLP 256 a1               alone 0.710/0.717 | 0.531/0.585 (mean 0.636) | ensemble gain +0.015 (5 s)
+
+=== best config per family (by alone mean) ===
+family            config  sess argmax  sess Hung  pers argmax  pers Hung  alone mean  ensemble gain
+    et      ET 0.1 leaf3        0.713      0.735        0.585      0.618       0.663          0.013
+   mlp MLP 512-128 a1e-1        0.717      0.724        0.552      0.584       0.644          0.020
+   svm      SVM C1 pca32        0.703      0.737        0.544      0.566       0.638          0.018
+   knn     kNN k75 pca32        0.584      0.679        0.447      0.535       0.561          0.016
+[  333 s] saved zoo_best_<family>.npz

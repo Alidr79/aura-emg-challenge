@@ -1,0 +1,22 @@
+[    2 s] features (14405, 446)
+[    2 s] nb07 ensemble: session 0.714 / 0.729 | person 0.613 / 0.619 (argmax / Hungarian)
+[    4 s] LDA (shrinkage)        alone 0.583/0.642 | 0.380/0.483   + to ensemble (w 0.1): 0.719/0.730 | 0.610/0.626   mean gain +0.003   (2 s)
+[    5 s] logistic regression    alone 0.597/0.637 | 0.408/0.494   + to ensemble (w 0.0): 0.714/0.729 | 0.613/0.619   mean gain +0.000   (1 s)
+[    5 s] kNN k=25 (PCA 64)      alone 0.584/0.669 | 0.451/0.516   + to ensemble (w 0.3): 0.720/0.747 | 0.634/0.634   mean gain +0.015   (0 s)
+[    6 s] kNN k=75 (PCA 32)      alone 0.584/0.679 | 0.447/0.535   + to ensemble (w 0.4): 0.719/0.747 | 0.630/0.641   mean gain +0.016   (0 s)
+[   23 s] SVM rbf (PCA 64)       alone 0.709/0.696 | 0.549/0.541   + to ensemble (w 0.2): 0.729/0.739 | 0.619/0.640   mean gain +0.013   (17 s)
+[   38 s] ExtraTrees             alone 0.715/0.739 | 0.586/0.602   + to ensemble (w 0.5): 0.719/0.748 | 0.619/0.637   mean gain +0.012   (15 s)
+[   43 s] MLP (256)              alone 0.696/0.707 | 0.535/0.586   + to ensemble (w 0.2): 0.735/0.748 | 0.617/0.623   mean gain +0.012   (5 s)
+[   80 s] LGBM regularised       alone 0.703/0.707 | 0.575/0.581   + to ensemble (w 0.2): 0.712/0.736 | 0.612/0.624   mean gain +0.002   (36 s)
+
+=== model zoo (session / person; argmax / Hungarian) ===
+                     alone sess argmax  alone sess Hung  alone pers argmax  alone pers Hung  added w  ens sess argmax  ens sess Hung  ens pers argmax  ens pers Hung  ens mean gain
+model                                                                                                                                                                              
+LDA (shrinkage)                  0.583            0.642              0.380            0.483      0.1            0.719          0.730            0.610          0.626          0.003
+logistic regression              0.597            0.637              0.408            0.494      0.0            0.714          0.729            0.613          0.619          0.000
+kNN k=25 (PCA 64)                0.584            0.669              0.451            0.516      0.3            0.720          0.747            0.634          0.634          0.015
+kNN k=75 (PCA 32)                0.584            0.679              0.447            0.535      0.4            0.719          0.747            0.630          0.641          0.016
+SVM rbf (PCA 64)                 0.709            0.696              0.549            0.541      0.2            0.729          0.739            0.619          0.640          0.013
+ExtraTrees                       0.715            0.739              0.586            0.602      0.5            0.719          0.748            0.619          0.637          0.012
+MLP (256)                        0.696            0.707              0.535            0.586      0.2            0.735          0.748            0.617          0.623          0.012
+LGBM regularised                 0.703            0.707              0.575            0.581      0.2            0.712          0.736            0.612          0.624          0.002

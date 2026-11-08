@@ -1,0 +1,6 @@
+[  268 s] seed 0 done
+[  475 s] seed 1 done
+[  659 s] seed 2 done
+[  659 s] frozen 3-seed CV argmax F1: session 0.541 | person 0.485
+[  659 s] lpft   3-seed CV argmax F1: session 0.634 | person 0.485
+[  706 s] saved cnn_frozen_3seeds.npz and cnn_lpft_3seeds.npz

@@ -1,0 +1,23 @@
+[    4 s] fine-band covariances (14405, 8, 8, 8), lagged (14405, 1, 16, 16)
+[    6 s] feature sets: 4 bands (exp018) 288, 8 fine bands 576, lagged 16x16 272, 8 fine + lagged 848, 4 + 8 fine + lagged 1136
+[   32 s] 4 bands (exp018)       ET alone session 0.723/0.757 | person 0.587/0.608 (26 s)
+[   87 s] 8 fine bands           ET alone session 0.719/0.732 | person 0.578/0.601 (55 s)
+[  112 s] lagged 16x16           ET alone session 0.695/0.726 | person 0.563/0.594 (25 s)
+[  194 s] 8 fine + lagged        ET alone session 0.723/0.736 | person 0.571/0.599 (82 s)
+[  309 s] 4 + 8 fine + lagged    ET alone session 0.723/0.736 | person 0.562/0.607 (115 s)
+
+=== richer covariance features: ExtraTrees alone and added to ensemble B ===
+                               sess argmax  sess Hung  pers argmax  pers Hung   mean
+ensemble B (9 members)               0.761      0.774        0.631      0.651  0.704
+ET alone: 4 bands (exp018)           0.723      0.757        0.587      0.608  0.669
+B + ET 4 bands (exp018)              0.762      0.776        0.634      0.650  0.706
+ET alone: 8 fine bands               0.719      0.732        0.578      0.601  0.657
+B + ET 8 fine bands                  0.762      0.776        0.633      0.654  0.706
+ET alone: lagged 16x16               0.695      0.726        0.563      0.594  0.644
+B + ET lagged 16x16                  0.762      0.775        0.632      0.648  0.704
+ET alone: 8 fine + lagged            0.723      0.736        0.571      0.599  0.658
+B + ET 8 fine + lagged               0.762      0.775        0.633      0.652  0.705
+ET alone: 4 + 8 fine + lagged        0.723      0.736        0.562      0.607  0.657
+B + ET 4 + 8 fine + lagged           0.763      0.775        0.634      0.650  0.705
+[  309 s] best addition: ET on '8 fine bands' -> refit on all sessions for the test set
+[  332 s] saved exp018_ensemble_B.csv (agreement with nb07 87%) and exp019_ensemble_fine_cov.csv (agreement with nb07 87%, with B 100%)

@@ -1,0 +1,36 @@
+                                         sess argmax  sess Hung  pers argmax  pers Hung   mean
+alone: LGBM covariance                         0.694      0.709        0.573      0.587  0.641
+alone: CNN frozen (3 seeds)                    0.541      0.574        0.485      0.525  0.531
+alone: CNN LP-FT (3 seeds)                     0.634      0.672        0.485      0.563  0.589
+alone: ExtraTrees                              0.713      0.735        0.585      0.618  0.663
+alone: SVM                                     0.703      0.737        0.544      0.566  0.638
+alone: kNN                                     0.584      0.679        0.447      0.535  0.561
+alone: MLP                                     0.717      0.724        0.552      0.584  0.644
+ENSEMBLE equal weights                         0.767      0.773        0.625      0.637  0.701
+ENSEMBLE log-loss weights                      0.748      0.758        0.613      0.622  0.685
+ENSEMBLE F1-search weights (optimistic)        0.746      0.775        0.659      0.673  0.713
+nb07 (LGBM 0.6 + CNN frozen 0.4)               0.716      0.731        0.617      0.627  0.673
+
+weights:
+                      equal  log-loss  F1 search
+LGBM covariance       0.143     0.409      0.082
+CNN frozen (3 seeds)  0.143     0.040      0.227
+CNN LP-FT (3 seeds)   0.143     0.085      0.091
+ExtraTrees            0.143     0.033      0.333
+SVM                   0.143     0.197      0.043
+kNN                   0.143     0.001      0.173
+MLP                   0.143     0.235      0.050
+[    6 s] test submission uses equal weights
+[   29 s] ExtraTrees (ET 0.1 leaf3) refitted on all sessions
+[   29 s] SVM (SVM C1 pca32) refitted on all sessions
+[   29 s] kNN (kNN k75 pca32) refitted on all sessions
+[   29 s] MLP (MLP 512-128 a1e-1) refitted on all sessions
+[   29 s] agreement with nb07 (LB 0.783): 87% | per file: 97% 74% 87% 97% 80%
+argmax counts per test file before decoding:
+col_0  rest  fist  open  point  pinch  thumb-up
+row_0                                          
+1        32     6     5      6      5         6
+2        34     5     6      1      0        12
+3        60     9    12     12     11         6
+4        27     6     7      6      8         6
+5        28     3    12      4      5         8
