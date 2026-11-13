@@ -1,0 +1,8 @@
+submission,session CV,public LB,LB - CV
+"nb03 LGBM + CNN, argmax",0.617,0.709,0.09199999999999997
+nb04 + Hungarian,0.624,0.744,0.12
+nb05 covariances (mains bug),0.715,0.682,-0.03299999999999992
+nb06 notched,0.726,0.777,0.051000000000000045
+nb07 pretrained CNN,0.729,0.783,0.05400000000000005
+nb08 ensemble B,0.774,0.888,0.11399999999999999
+nb09 C + self-training,0.791,0.902,0.11099999999999999
