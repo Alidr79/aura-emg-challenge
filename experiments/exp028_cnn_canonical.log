@@ -1,0 +1,84 @@
+[     9 s] 14405 windows on mps; frames of 7 + 7 folds and the test set loaded
+[    34 s] seed 0 session fold 0 done (1/42 runs)
+[    59 s] seed 0 session fold 1 done (2/42 runs)
+[    85 s] seed 0 session fold 2 done (3/42 runs)
+[   110 s] seed 0 session fold 3 done (4/42 runs)
+[   136 s] seed 0 session fold 4 done (5/42 runs)
+[   162 s] seed 0 session fold 5 done (6/42 runs)
+[   189 s] seed 0 session fold 6 done (7/42 runs)
+[   214 s] seed 0 person fold 0 done (8/42 runs)
+[   244 s] seed 0 person fold 1 done (9/42 runs)
+[   278 s] seed 0 person fold 2 done (10/42 runs)
+[   312 s] seed 0 person fold 3 done (11/42 runs)
+[   346 s] seed 0 person fold 4 done (12/42 runs)
+[   377 s] seed 0 person fold 5 done (13/42 runs)
+[   403 s] seed 0 person fold 6 done (14/42 runs)
+[   431 s] seed 1 session fold 0 done (15/42 runs)
+[   462 s] seed 1 session fold 1 done (16/42 runs)
+[   496 s] seed 1 session fold 2 done (17/42 runs)
+[   531 s] seed 1 session fold 3 done (18/42 runs)
+[   563 s] seed 1 session fold 4 done (19/42 runs)
+[   592 s] seed 1 session fold 5 done (20/42 runs)
+[   618 s] seed 1 session fold 6 done (21/42 runs)
+[   645 s] seed 1 person fold 0 done (22/42 runs)
+[   670 s] seed 1 person fold 1 done (23/42 runs)
+[   696 s] seed 1 person fold 2 done (24/42 runs)
+[   722 s] seed 1 person fold 3 done (25/42 runs)
+[   748 s] seed 1 person fold 4 done (26/42 runs)
+[   773 s] seed 1 person fold 5 done (27/42 runs)
+[   799 s] seed 1 person fold 6 done (28/42 runs)
+[   825 s] seed 2 session fold 0 done (29/42 runs)
+[   850 s] seed 2 session fold 1 done (30/42 runs)
+[   876 s] seed 2 session fold 2 done (31/42 runs)
+[   901 s] seed 2 session fold 3 done (32/42 runs)
+[   927 s] seed 2 session fold 4 done (33/42 runs)
+[   952 s] seed 2 session fold 5 done (34/42 runs)
+[   978 s] seed 2 session fold 6 done (35/42 runs)
+[  1003 s] seed 2 person fold 0 done (36/42 runs)
+[  1029 s] seed 2 person fold 1 done (37/42 runs)
+[  1054 s] seed 2 person fold 2 done (38/42 runs)
+[  1080 s] seed 2 person fold 3 done (39/42 runs)
+[  1106 s] seed 2 person fold 4 done (40/42 runs)
+[  1132 s] seed 2 person fold 5 done (41/42 runs)
+[  1157 s] seed 2 person fold 6 done (42/42 runs)
+[  1187 s] final models, seed 0 done
+[  1217 s] final models, seed 1 done
+[  1247 s] final models, seed 2 done
+=== 1. CNN members alone, protocol decoding (macro F1) ===
+                                              sess all  sess 50 Hz  sess 60 Hz  pers all  pers 50 Hz  pers 60 Hz
+EA CNN frozen (3 seeds): raw frame (exp023)      0.589       0.675       0.336     0.503       0.563       0.326
+EA CNN frozen (3 seeds): common frame            0.627       0.721       0.351     0.596       0.659       0.410
+EA CNN LP-FT (3 seeds): raw frame (exp023)       0.696       0.765       0.493     0.562       0.591       0.477
+EA CNN LP-FT (3 seeds): common frame             0.681       0.773       0.409     0.627       0.701       0.411
+EA CNN scratch (3 seeds): raw frame (exp023)     0.651       0.696       0.521     0.499       0.516       0.451
+EA CNN scratch (3 seeds): common frame           0.672       0.762       0.409     0.606       0.663       0.441
+=== 2. site-aware pipeline with self-training (C + self-training, LB 0.902: session 0.791, person 0.693) ===
+                             members on 50 Hz  session CV  person CV  session 50 Hz  person 50 Hz   mean
+E (exp027)                               16.0       0.807      0.726          0.857         0.757  0.767
+E + aligned scratch                      17.0       0.809      0.734          0.861         0.768  0.772
+E + aligned LP-FT                        17.0       0.809      0.732          0.860         0.765  0.770
+E + aligned LP-FT + scratch              18.0       0.808      0.730          0.859         0.763  0.769
+E + all 3 aligned CNNs                   19.0       0.806      0.729          0.856         0.761  0.767
+[  1256 s] rule (best mean, within 0.002 the smaller set, must beat E by more than 0.002) -> E + aligned scratch
+=== 3. per-class F1 ===
+                              rest   fist   open  point  pinch  thumb-up
+session E (exp027)           0.870  0.848  0.878  0.853  0.567     0.824
+        E + aligned scratch  0.873  0.848  0.884  0.859  0.567     0.824
+person  E (exp027)           0.838  0.800  0.854  0.748  0.390     0.727
+        E + aligned scratch  0.841  0.800  0.854  0.773  0.402     0.733
+=== 4. test set: actions changed per file ===
+   vs exp022 (LB 0.902)  vs exp027 E
+1                     0            0
+2                     4            6
+3                     8            0
+4                     0            0
+5                     9            0
+gesture  rest  fist  open  point  pinch  thumb-up
+row_0                                            
+1          30     6     6      6      6         6
+2          28     6     6      6      6         6
+3          55    11    11     11     11        11
+4          30     6     6      6      6         6
+5          30     6     6      6      6         6
+[  1257 s] saved exp028_frames_cnn.csv (pipeline: E + aligned scratch); 21 of 348 actions differ from exp022_C_selftrain.csv
+[  1257 s] done

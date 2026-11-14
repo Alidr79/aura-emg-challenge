@@ -1,0 +1,6 @@
+file,actions,mains,ensemble,decoding,changed vs LB 0.902
+1,60,50,12 + 4 canonical members (anchored frame),self-training,0
+2,58,50,12 + 4 canonical members (blind frame),self-training,8
+3,110,60,7 feature models,protocol counts only,8
+4,60,50,12 + 4 canonical members (anchored frame),self-training,0
+5,60,60,7 feature models,self-training,9
