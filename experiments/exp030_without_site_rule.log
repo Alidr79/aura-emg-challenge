@@ -1,0 +1,15 @@
+=== nested CV with self-training ===
+                                         session CV  session 50 Hz  session 60 Hz  person CV  person 50 Hz  person 60 Hz
+C + self-training (LB 0.902)                  0.791          0.847          0.627      0.693         0.718         0.622
+F: 60 Hz -> 7 feature models (LB 0.858)       0.809          0.861          0.658      0.734         0.768         0.635
+G: 60 Hz -> the 12 members of C               0.801          0.861          0.627      0.731         0.768         0.622
+
+=== test set: actions changed per file ===
+   vs exp022_C_selftrain  vs exp028_frames_cnn
+1                      0                     0
+2                      4                     0
+3                      0                     8
+4                      0                     0
+5                      0                     9
+
+saved exp030_G_frames_no_site_rule.csv: 4 of 348 actions differ from the LB 0.902 file
