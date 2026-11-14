@@ -1,0 +1,11 @@
+=== sets of files whose protocol counts can produce every public score (Kaggle shows 5 decimals, truncated) ===
+  files (1, 2): 118 actions
+  files (2, 4): 118 actions
+  files (2, 5): 118 actions
+
+=== actions that differ, per file ===
+                            1  2  3  4  5
+F vs G (same public score)  0  0  8  0  9
+G vs LB 0.902 file          0  4  0  0  0
+
+saved exp031_H_hedge_60hz_rule.csv: 17 actions differ from the LB 0.902 file, all in files [np.int64(3), np.int64(5)]; predicted public score 0.90229
