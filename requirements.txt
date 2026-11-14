@@ -17,6 +17,7 @@ soundfile==0.14.0      # dependency of wfdb, pinned for reproducibility
 
 # Modeling
 scikit-learn==1.9.1
+joblib==1.6.0          # parallel loops and saved fold frames (comes with scikit-learn, pinned because we import it directly)
 lightgbm==4.7.0
 xgboost==3.4.1
 torch==2.15.0

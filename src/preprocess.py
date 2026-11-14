@@ -61,6 +61,23 @@ def notch_mains_all(X: list, n_jobs: int = -1, **kw) -> list:
     return [x for p in parts for x in p]
 
 
+def mains_hz(X: list, n_emg: int = 8) -> int:
+    """50 or 60: which mains line is stronger in these raw (un-notched) windows of ONE recording.
+
+    Label-free and available for every file (train session, test file, live buffer). Used to tell the two
+    hardware sites of this dataset apart (exp008 / exp027): power within +-1 Hz of 50 Hz vs of 60 Hz, summed
+    over channels and windows."""
+    p50 = p60 = 0.0
+    for x in X:
+        e = np.asarray(x, np.float64)[:, :n_emg]
+        e = (e - e.mean(0)) * np.hanning(len(e))[:, None]
+        spec = np.abs(np.fft.rfft(e, axis=0)) ** 2
+        f = np.fft.rfftfreq(len(e), 1 / FS)
+        p50 += spec[np.abs(f - 50.0) <= 1.0].sum()
+        p60 += spec[np.abs(f - 60.0) <= 1.0].sum()
+    return 60 if p60 > p50 else 50
+
+
 def rms(x: np.ndarray, axis: int = 0) -> np.ndarray:
     return np.sqrt(np.mean(np.square(x), axis=axis))
 
