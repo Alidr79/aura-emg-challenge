@@ -1,0 +1,3 @@
+,sess argmax,sess Hung,pers argmax,pers Hung
+"covariance view, raw frame [TG, TS]",0.7235144945391933,0.7356367676613867,0.5726251090795694,0.610611872258665
+"+ common frame, new recording's frame from the OTHER half of its segments",0.7395322553074339,0.7713819885079739,0.6834519661925703,0.7163737487153116

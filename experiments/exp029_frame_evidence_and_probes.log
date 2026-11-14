@@ -1,0 +1,81 @@
+[    3 s] 14405 windows, 1615 reference windows, 28 recordings
+=== A1. the 28 recordings ===
+           person  mains Hz  gravity x (g)  IMU update every (samples)  largest |DC offset| (1000 counts)  rest level (mean log RMS)
+recording                                                                                                                           
+1               1        50          -0.90                         2.5                              279.0                       3.55
+2               2        50           0.91                         2.4                              362.0                       3.60
+3               3        50          -0.97                         2.4                               15.0                       2.89
+4               4        50          -0.70                         2.4                               37.0                       3.47
+5               1        50           0.81                         2.5                               36.0                       3.78
+6               6        50           0.94                         2.5                                6.0                       2.86
+7               7        50          -0.93                         2.5                               55.0                       3.05
+8               8        50          -0.92                         2.4                              270.0                       3.09
+9               9        50           0.50                         2.4                              523.0                       3.33
+10             10        60          -0.70                         5.2                               16.0                       1.92
+11             11        60          -0.83                         5.2                               19.0                       2.85
+12              1        50          -0.92                         2.4                              203.0                       3.72
+13              9        50           0.95                         2.4                              632.0                       4.06
+14              1        50          -0.99                         2.4                              342.0                       3.48
+15             15        60          -0.00                         5.1                               19.0                       3.01
+16             15        60           0.35                         2.6                               13.0                       2.84
+17             17        50          -0.94                         2.4                              414.0                       3.16
+18             17        50          -0.90                         2.5                              359.0                       3.75
+19              7        50          -0.92                         2.5                              196.0                       3.04
+20              3        50          -0.97                         2.4                               13.0                       2.90
+21              4        50          -0.93                         2.4                               16.0                       3.23
+22             22        60          -0.42                         5.2                               16.0                       2.56
+23             11        60          -0.90                         5.3                               16.0                       2.54
+24             10        60          -0.83                         5.1                               15.0                       2.31
+25              6        50           0.97                         2.5                                5.0                       2.90
+26             17        50          -0.90                         2.5                              351.0                       3.18
+27              2        50           0.90                         2.4                              452.0                       3.42
+28              2        50           0.93                         2.4                              279.0                       3.95
+=== A2. macro F1 (protocol decoding) when the channels are read in another order ===
+                                                               as recorded (turn 0) best transform  F1 at best  gain
+other 50 Hz recordings (model: the 13 majority recordings) 2                   0.22         turn 6        0.56  0.34
+                                                           5                   0.56       mirror 1        0.63  0.07
+                                                           6                   0.52       mirror 1        0.69  0.17
+                                                           9                   0.15         turn 2        0.33  0.19
+                                                           13                  0.17         turn 6        0.43  0.26
+                                                           25                  0.52         turn 0        0.52  0.00
+                                                           27                  0.17         turn 6        0.50  0.33
+                                                           28                  0.12       mirror 7        0.47  0.35
+control: majority recording, its person held out           1                   0.52       mirror 3        0.59  0.07
+                                                           3                   0.85         turn 0        0.85  0.00
+                                                           4                   0.81       mirror 0        0.83  0.03
+                                                           7                   0.89         turn 0        0.89  0.00
+                                                           8                   0.67         turn 0        0.67  0.00
+                                                           12                  0.55       mirror 1        0.64  0.09
+                                                           14                  0.78         turn 0        0.78  0.00
+                                                           17                  0.75         turn 0        0.75  0.00
+                                                           18                  1.00         turn 0        1.00  0.00
+                                                           19                  0.97         turn 0        0.97  0.00
+                                                           20                  0.80         turn 0        0.80  0.00
+                                                           21                  0.77         turn 0        0.77  0.00
+                                                           26                  0.82         turn 0        0.82  0.00
+[   21 s] A done
+=== B. ceiling of frame alignment for one ExtraTrees model (frame known without using the scored windows) ===
+                                                                           sess argmax  sess Hung  pers argmax  pers Hung
+covariance view, raw frame [TG, TS]                                              0.724      0.736        0.573      0.611
++ common frame, new recording's frame from the OTHER half of its segments        0.740      0.771        0.683      0.716
+[   79 s] B done
+=== C1-C3. negative probes (ExtraTrees, macro F1) ===
+                                                                                     sess argmax  sess Hung  pers argmax  pers Hung
+covariance view [TG, TS] (reference)                                                       0.724      0.736        0.573      0.611
+C1 + log-variance of the 28 channel differences                                            0.701      0.733        0.566      0.598
+C1 channel differences alone                                                               0.580      0.599        0.488      0.502
+C1 common-average-referenced covariances alone (re-centred)                                0.670      0.681        0.510      0.522
+   re-centred covariances alone [TS] (reference for C1/C2)                                 0.675      0.683        0.555      0.560
+C2 re-centred covariances after removing mains-dominated components (median 2 of 8)        0.613      0.667        0.507      0.564
+C2 raw-frame view + the cleaned covariances                                                0.715      0.732        0.579      0.601
+all 446 features, every window position (reference for C3)                                 0.715      0.740        0.588      0.601
+C3 gesture windows starting >= 0.5 s after the prompt                                      0.717      0.732        0.593      0.608
+C3 gesture windows at relative position 0.3-0.9                                            0.699      0.747        0.581      0.601
+=== C4. the two sites do not transfer (protocol decoding; chance is about 0.17) ===
+                            60 Hz recordings, trained on 50 Hz only  person CV (pers Hung)
+EMG 20-115 Hz hand-crafted                                    0.188                  0.399
+EMG < 20 Hz hand-crafted                                      0.225                  0.234
+IMU hand-crafted                                              0.201                  0.325
+covariances [TG, TS]                                          0.243                  0.611
+all 446 features                                              0.221                  0.601
+[  196 s] done
