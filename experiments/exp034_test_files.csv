@@ -1,0 +1,6 @@
+,actions,mains,members,decoding,changed vs exp022_C_selftrain,changed vs exp031_H_hedge_60hz_rule
+1,60,50 Hz,C (LB 0.902),self-training,0,0
+2,58,50 Hz,C (LB 0.902),self-training,0,0
+3,110,60 Hz,7 features + AuraNet+ scratch,Hungarian only (more than one session),10,2
+4,60,50 Hz,C (LB 0.902),self-training,0,0
+5,60,60 Hz,7 features + AuraNet+ scratch,self-training,9,2

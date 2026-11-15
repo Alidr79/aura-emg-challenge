@@ -1,0 +1,25 @@
+[    11 s] 14405 windows, 1615 evaluation windows; pose targets on 67% of windows
+[   442 s] S0 AuraNet as published (its filter, scale, 1 s window, recipe): sess 0.352/0.462  pers 0.269/0.347  mean 0.357  60 Hz 0.280/0.220  -> kept  (1,910 params, 15 s/model)
+[   861 s] S1 + our training recipe: sess 0.378/0.465  pers 0.263/0.368  mean 0.369  60 Hz 0.304/0.248  -> kept  (1,910 params, 15 s/model)
+[  1399 s] S2 + our input (50/60 Hz notch, zero-phase, 1.28 s, time-shift crop): sess 0.362/0.442  pers 0.266/0.354  mean 0.356  60 Hz 0.282/0.287  -> kept  (2,102 params, 19 s/model)
+[  1927 s] S3 + Euclidean alignment instead of per-channel scale: sess 0.510/0.559  pers 0.392/0.439  mean 0.475  60 Hz 0.391/0.328  -> kept  (2,102 params, 19 s/model)
+[  2467 s] S4 + global pooling over time (mean + max): sess 0.502/0.550  pers 0.409/0.439  mean 0.475  60 Hz 0.412/0.374  -> dropped  (1,430 params, 19 s/model)
+[  3008 s] S5 + log-power of every spatial mixture: sess 0.523/0.577  pers 0.426/0.470  mean 0.499  60 Hz 0.397/0.380  -> kept  (2,198 params, 19 s/model)
+[  3862 s] S6 + wider: 16 temporal filters x 4 mixtures: sess 0.560/0.595  pers 0.429/0.470  mean 0.513  60 Hz 0.444/0.404  -> kept  (10,790 params, 31 s/model)
+[  4769 s] S7 + IMU branch: sess 0.607/0.621  pers 0.509/0.519  mean 0.564  60 Hz 0.443/0.402  -> kept  (17,830 params, 32 s/model)
+[  5748 s] S8 + pose head trained jointly (8 DoF, train only): sess 0.600/0.608  pers 0.511/0.536  mean 0.564  60 Hz 0.434/0.423  -> dropped  (23,470 params, 35 s/model)
+[  6726 s] S9 + frame jitter (random small rotations of the channels): sess 0.601/0.614  pers 0.519/0.539  mean 0.568  60 Hz 0.433/0.408  -> dropped  (17,830 params, 35 s/model)
+
+=== AuraNet ladder: macro F1, 2 seeds, argmax / protocol decoding (Hung), per site with decoding ===
+                                                                      sess argmax  sess Hung  sess Hung 50 Hz  sess Hung 60 Hz  pers argmax  pers Hung  pers Hung 50 Hz  pers Hung 60 Hz   mean   kept
+S0 AuraNet as published (its filter, scale, 1 s window, recipe)             0.352      0.462            0.524            0.280        0.269      0.347            0.390            0.220  0.357   True
+S1 + our training recipe                                                    0.378      0.465            0.520            0.304        0.263      0.368            0.409            0.248  0.369   True
+S2 + our input (50/60 Hz notch, zero-phase, 1.28 s, time-shift crop)        0.362      0.442            0.497            0.282        0.266      0.354            0.377            0.287  0.356   True
+S3 + Euclidean alignment instead of per-channel scale                       0.510      0.559            0.616            0.391        0.392      0.439            0.477            0.328  0.475   True
+S4 + global pooling over time (mean + max)                                  0.502      0.550            0.597            0.412        0.409      0.439            0.462            0.374  0.475  False
+S5 + log-power of every spatial mixture                                     0.523      0.577            0.639            0.397        0.426      0.470            0.500            0.380  0.499   True
+S6 + wider: 16 temporal filters x 4 mixtures                                0.560      0.595            0.646            0.444        0.429      0.470            0.492            0.404  0.513   True
+S7 + IMU branch                                                             0.607      0.621            0.682            0.443        0.509      0.519            0.558            0.402  0.564   True
+S8 + pose head trained jointly (8 DoF, train only)                          0.600      0.608            0.667            0.434        0.511      0.536            0.575            0.423  0.564  False
+S9 + frame jitter (random small rotations of the channels)                  0.601      0.614            0.676            0.433        0.519      0.539            0.583            0.408  0.568  False
+[  6726 s] chosen configuration: {'input': 'ea', 'model_kw': {'logpower': True, 'F1': 16, 'D': 4, 'imu': True}, 'aug': {'crop': 288, 'amp_sigma': 0.15, 'rot_p': 0.0, 'noise': 0.05, 'frame_sigma': 0.0}, 'aux': False, 'crop': 288, 'cv_mean': np.float64(0.5639558801925748)}

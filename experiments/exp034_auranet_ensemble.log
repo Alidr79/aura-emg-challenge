@@ -1,0 +1,57 @@
+[     2 s] 1615 evaluation windows in 28 recordings, 348 test actions
+[    10 s] 50 Hz: 6 candidates scored
+[    19 s] 60 Hz: 12 candidates scored
+
+=== candidates per site (macro F1 on that site's recordings; mean = session + person self-trained) ===
+                                             members  session Hung  session self-trained  person Hung  person self-trained   mean
+50 Hz C (LB 0.902)                                12         0.832                 0.847        0.685                0.718  0.783
+      C + AuraNet+ scratch                        13         0.822                 0.838        0.687                0.699  0.769
+      C + AuraNet+ frozen                         13         0.826                 0.845        0.687                0.714  0.780
+      C + AuraNet+ LP-FT                          13         0.826                 0.844        0.686                0.709  0.777
+      C + AuraNet+ LP-FT + scratch                14         0.826                 0.833        0.685                0.706  0.770
+      C + AuraNet+ all 3                          15         0.825                 0.832        0.684                0.711  0.771
+60 Hz C (LB 0.902)                                12         0.619                 0.627        0.598                0.622  0.624
+      7 feature models (exp031 hedge)              7         0.628                 0.658        0.630                0.635  0.646
+      C + AuraNet+ scratch                        13         0.603                 0.618        0.596                0.626  0.622
+      C + AuraNet+ frozen                         13         0.615                 0.620        0.601                0.620  0.620
+      C + AuraNet+ LP-FT                          13         0.615                 0.621        0.597                0.624  0.622
+      C + AuraNet+ LP-FT + scratch                14         0.608                 0.612        0.600                0.638  0.625
+      C + AuraNet+ all 3                          15         0.600                 0.611        0.612                0.617  0.614
+      7 features + AuraNet+ scratch                8         0.627                 0.664        0.603                0.639  0.652
+      7 features + AuraNet+ frozen                 8         0.615                 0.647        0.615                0.628  0.638
+      7 features + AuraNet+ LP-FT                  8         0.628                 0.640        0.620                0.634  0.637
+      7 features + AuraNet+ LP-FT + scratch        9         0.637                 0.649        0.615                0.630  0.639
+      7 features + AuraNet+ all 3                 10         0.612                 0.635        0.611                0.618  0.626
+[    19 s] 50 Hz: incumbent C (LB 0.902) (0.783) -> rule picks C (LB 0.902) (0.783)
+[    19 s] 60 Hz: incumbent 7 feature models (exp031 hedge) (0.646) -> rule picks 7 features + AuraNet+ scratch (0.652)
+
+=== whole pipelines, all 28 recordings, with self-training ===
+                                                     session CV  person CV
+exp022: C everywhere (LB 0.902)                           0.791      0.693
+exp031 hedge: C on 50 Hz, 7 feature models on 60 Hz       0.799      0.697
+exp034: rule's pick per site                              0.801      0.698
+
+=== per-class F1 ===
+                                                              rest   fist   open  point  pinch  thumb-up
+session exp022: C everywhere (LB 0.902)                      0.868  0.818  0.848  0.847  0.555     0.812
+        exp031 hedge: C on 50 Hz, 7 feature models on 60 Hz  0.866  0.836  0.854  0.853  0.561     0.824
+        exp034: rule's pick per site                         0.870  0.830  0.854  0.859  0.561     0.830
+person  exp022: C everywhere (LB 0.902)                      0.824  0.770  0.805  0.712  0.372     0.679
+        exp031 hedge: C on 50 Hz, 7 feature models on 60 Hz  0.825  0.764  0.811  0.712  0.372     0.697
+        exp034: rule's pick per site                         0.820  0.770  0.823  0.712  0.366     0.697
+
+=== test files ===
+  actions  mains                        members                                decoding  changed vs exp022_C_selftrain  changed vs exp031_H_hedge_60hz_rule
+1      60  50 Hz                   C (LB 0.902)                           self-training                              0                                    0
+2      58  50 Hz                   C (LB 0.902)                           self-training                              0                                    0
+3     110  60 Hz  7 features + AuraNet+ scratch  Hungarian only (more than one session)                             10                                    2
+4      60  50 Hz                   C (LB 0.902)                           self-training                              0                                    0
+5      60  60 Hz  7 features + AuraNet+ scratch                           self-training                              9                                    2
+gesture  rest  fist  open  point  pinch  thumb-up
+row_0                                            
+1          30     6     6      6      6         6
+2          28     6     6      6      6         6
+3          55    11    11     11     11        11
+4          30     6     6      6      6         6
+5          30     6     6      6      6         6
+[    20 s] saved exp034_auranet.csv: 19 of 348 actions differ from the LB 0.902 file
