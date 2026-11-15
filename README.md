@@ -11,6 +11,7 @@ Goal: build a gesture-recognition model for the PiEEG Aura 8-channel wrist sEMG 
 data/raw/        competition files (git-ignored)
 data/processed/  cached features / windows (git-ignored)
 src/             reusable code (loading, CV, features, models)
+third_party/     vendored external code (AuraNet, MIT)
 notebooks/       exploration & Kaggle notebooks
 experiments/     experiment configs + results log
 models/          trained weights (git-ignored)
@@ -37,10 +38,11 @@ Only public datasets whose license allows commercial use. Competition rules requ
 disclosure (source, version, license) in the competition discussion before the deadline if they
 are used in the final solution.
 
-| Dataset | Version / DOI | License | Content |
+| Dataset / model | Version / DOI | License | Content |
 |---|---|---|---|
 | EMG-EPN-612 | Zenodo record 4421500, v2.1, [10.5281/zenodo.4421500](https://doi.org/10.5281/zenodo.4421500) | CC BY 4.0 | 612 people, Myo armband (8 ch, forearm, 200 Hz), rest / fist / open / pinch / wave-in / wave-out |
 | GRABMyo | PhysioNet v1.1.0, [10.13026/89dm-f662](https://doi.org/10.13026/89dm-f662) | CC BY 4.0 | 43 people × 3 days, 2048 Hz, forearm (8 bipolar) + wrist (6 bipolar) rings, 17 gestures |
+| AuraNet (architecture only) | Hugging Face [pieeg/Aura_Net](https://huggingface.co/pieeg/Aura_Net), commit [`811ddf6`](https://huggingface.co/pieeg/Aura_Net/tree/811ddf684c7b5d77dff69b9af7c8e337f0aaacec) (2026-10-29) | MIT | Host baseline CNN for this competition; no trained weights published. Vendored in `third_party/aura_net/`, extended in `src/auranet.py` (exp032–034) |
 
 Download (≈ 15 GB; only the EPN JSON signal files are extracted, not the participant photos):
 ```bash
@@ -96,3 +98,7 @@ curl -L -o data/external/grabmyo/grabmyo-1.1.0.zip "https://physionet.org/conten
 | nb10 | **Who wears the band how?** Two hardware sites, bands worn both ways round, why whitening cannot fix a rotation, alignment with and without labels, nested CV, site rule, aligned CNNs, negative probes | pipeline F: session **0.809** / person **0.734** (C + self-training: 0.791 / 0.693) | **0.858** ↓ | `submissions/exp028_frames_cnn.csv` (21 of 348 actions differ from the LB 0.902 file; the 4 in file 2 cost the score, see exp031) |
 | exp030 | **Pipeline G** = F without the 60 Hz member rule: 50 Hz files as F, 60 Hz files as the LB 0.902 file. Nothing retrained | session **0.801** / person **0.731** (50 Hz 0.861 / 0.768, 60 Hz as C: 0.627 / 0.622) | **0.858** (= F) | `submissions/exp030_G_frames_no_site_rule.csv`. Same score as F although 17 actions differ → the 60 Hz files are not in the public score; the drop comes from the 4 actions alignment changed in file 2 |
 | exp031 | **What the public LB covers**: every public score fits R/(6·n_rest) + G/(6·n_gesture) only for file 2 + one 60-action file; F = G rules out file 5 | – | **0.90229** (as predicted) | Public = file 2 + file 1 or 4 (118 actions, both 50 Hz). Files 3 and 5 (60 Hz, 170 actions) are private only. Hedge `submissions/exp031_H_hedge_60hz_rule.csv`: LB 0.902 file on 50 Hz files + 60 Hz member rule on files 3, 5 |
+| exp032 | **AuraNet ladder**: host baseline as published, then one change at a time (recipe, input, EA, pooling, log-power, width, IMU, pose head, frame jitter) | as published Hung. 0.462 / 0.347 → AuraNet+ (EA + log-power + 16×4 + IMU) **0.621 / 0.519** | – | Pose head and frame jitter dropped by the keep rule. Chosen config in `experiments/exp032_chosen.json` |
+| exp033 | **Fine-tune AuraNet+**: pretrain trunk on EPN-612 + GRABMyo (CC BY 4.0), then scratch / frozen / LP-FT × 3 seeds | scratch **0.624 / 0.529**, frozen 0.608 / 0.526, LP-FT 0.601 / 0.527 (Hung.); EA CNN LP-FT still 0.696 / 0.562 | – | Held-out external people: EPN 94%, GRABMyo 44%. Pretraining does not beat scratch for this 18k-param trunk. `auranet_*_3seeds.npz` |
+| exp034 | **AuraNet+ in the pipeline**, members chosen per mains site | C on 50 Hz + 7 features + AuraNet+ scratch on 60 Hz: session **0.801** / person **0.698** (C: 0.791 / 0.693) | **0.902** (predicted) | Public files unchanged vs C. `submissions/exp034_auranet.csv` differs in 19 actions (all 60 Hz) vs C, 4 vs hedge H |
+| nb11 | **AuraNet**: the host's network, changed and combined with ours | pipeline of exp034: session **0.801** / person **0.698** | ? | `submissions/exp034_auranet.csv`. Two final selections: a 50 Hz-safe file (C or H) + exp034 as the private 60 Hz bet |
