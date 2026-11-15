@@ -56,12 +56,12 @@ def accuracy_by_dataset(model, ds: ExternalSet, idx: np.ndarray, crop: int = 288
 
 def pretrain(ds: ExternalSet, train_idx: np.ndarray, val_idx: np.ndarray, model_kw: dict, epochs: int = 8,
              batch: int = 512, lr: float = 3e-3, rot_p: float = 0.3, seed: int = 0, progress: bool | str = True,
-             on_epoch=None):
+             on_epoch=None, arch: type | None = None, aug: AugCfg | None = None):
     """Returns (model, history). history: one row per epoch with the training loss and the accuracy on
-    held-out PEOPLE for each dataset (inside that dataset's own classes)."""
+    held-out PEOPLE for each dataset (inside that dataset's own classes). arch: network class (default EMGNet)."""
     torch.manual_seed(seed)
-    model = EMGNet(n_cls=ds.n_cls, **model_kw).to(DEVICE)
-    aug = AugCfg(rot_p=rot_p)
+    model = (arch or EMGNet)(n_cls=ds.n_cls, **model_kw).to(DEVICE)
+    aug = aug or AugCfg(rot_p=rot_p)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
     steps = math.ceil(len(train_idx) / batch)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=epochs * steps, pct_start=0.2)

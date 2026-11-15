@@ -134,6 +134,13 @@ class AugCfg:
     amp_sigma: float = 0.15      # per-channel gain jitter (log-normal)
     rot_p: float = 0.0           # prob. of rotating the band by +-1 electrode
     noise: float = 0.05
+    frame_sigma: float = 0.0     # random small rotation of the 8-channel space (std of the skew-symmetric generator)
+
+
+def random_rotations(B: int, sigma: float, device) -> torch.Tensor:
+    """B random orthogonal 8x8 matrices near the identity: expm(S), S skew-symmetric with N(0, sigma^2) entries."""
+    A = torch.randn(B, 8, 8) * sigma
+    return torch.linalg.matrix_exp(A - A.transpose(1, 2)).to(device)
 
 
 def augment(x: torch.Tensor, cfg: AugCfg) -> torch.Tensor:
@@ -150,6 +157,9 @@ def augment(x: torch.Tensor, cfg: AugCfg) -> torch.Tensor:
         shift = torch.randint(-1, 2, (B,), device=x.device) * (torch.rand(B, device=x.device) < cfg.rot_p)
         ch = (torch.arange(8, device=x.device)[None] + shift[:, None]) % 8
         emg = emg.gather(1, ch.unsqueeze(-1).expand(B, 8, cfg.crop))
+    # frame jitter: the band sits slightly differently on every arm (notebook 10), so mix the channels a little
+    if cfg.frame_sigma > 0:
+        emg = torch.bmm(random_rotations(B, cfg.frame_sigma, x.device), emg)
     x = torch.cat([emg, imu], 1)
     return x + torch.randn_like(x) * cfg.noise
 
@@ -173,6 +183,9 @@ class TrainCfg:
     init: str | None = None          # path to a pretrained state_dict (e.g. EMG encoder pretrained on external data)
     init_skip: tuple = ("fc.", "imu.")  # layers that always start fresh: classifier and IMU branch
     freeze: tuple = ()               # parameter-name prefixes kept fixed (e.g. pretrained EMG layers for a linear probe)
+    arch: type | None = None         # network class, built as arch(n_cls=..., **model_kw); None = EMGNet
+    schedule: str = "onecycle"       # "onecycle" or "constant" (AuraNet's own recipe)
+    aux_weight: float = 1.0          # weight of the auxiliary regression loss when aux targets are given
 
 
 @torch.no_grad()
@@ -215,17 +228,20 @@ def predict_adabn(model, X: torch.Tensor, groups, ref_mask=None, crop: int = L_C
 
 
 def train_model(Xtr, ytr, cfg: TrainCfg, Xva=None, yva=None, on_epoch=None, n_cls=6,
-                progress: bool | str = False):
+                progress: bool | str = False, aux: torch.Tensor | None = None):
     """Train one model. Xtr/Xva: torch tensors already on DEVICE; y: numpy int arrays.
 
     progress: False, True, or a string label -> tqdm bar over epochs showing loss / val F1
               (text bar in a terminal or log file, widget bar in a notebook).
+    aux: optional (N, k) float tensor on DEVICE of auxiliary regression targets in [0, 1], NaN where missing
+         (e.g. the optical hand pose). The model must then return (logits, aux_logits) for model(x, aux=True);
+         the loss adds aux_weight * SmoothL1(sigmoid(aux_logits), target) over the present entries.
     Returns (model, history DataFrame). History has train_loss, val_loss, val_f1
     per epoch. The returned model is the LAST epoch (no peeking at validation).
     """
     from tqdm.auto import tqdm
     torch.manual_seed(cfg.seed); np.random.seed(cfg.seed)
-    model = EMGNet(n_cls=n_cls, **cfg.model_kw).to(DEVICE)
+    model = (cfg.arch or EMGNet)(n_cls=n_cls, **cfg.model_kw).to(DEVICE)
     if cfg.init:                     # warm start: copy matching pretrained weights (EMG layers only by default)
         own = model.state_dict()
         sd = torch.load(cfg.init, map_location=DEVICE)
@@ -239,7 +255,10 @@ def train_model(Xtr, ytr, cfg: TrainCfg, Xva=None, yva=None, on_epoch=None, n_cl
     loss_fn = nn.CrossEntropyLoss(weight=w, label_smoothing=cfg.label_smoothing)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.wd)
     steps = int(np.ceil(len(ytr) / cfg.batch))
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=cfg.lr, total_steps=cfg.epochs * steps, pct_start=0.2)
+    if cfg.schedule == "constant":
+        sched = torch.optim.lr_scheduler.ConstantLR(opt, factor=1.0, total_iters=0)
+    else:
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=cfg.lr, total_steps=cfg.epochs * steps, pct_start=0.2)
     ytr_t = torch.as_tensor(ytr, device=DEVICE)
     g = torch.Generator(device="cpu").manual_seed(cfg.seed)
     hist = []
@@ -253,7 +272,15 @@ def train_model(Xtr, ytr, cfg: TrainCfg, Xva=None, yva=None, on_epoch=None, n_cl
         for b in range(steps):
             ib = perm[b * cfg.batch:(b + 1) * cfg.batch]
             xb = augment(Xtr[ib], cfg.aug)
-            loss = loss_fn(model(xb), ytr_t[ib])
+            if aux is None:
+                loss = loss_fn(model(xb), ytr_t[ib])
+            else:
+                logits, a = model(xb, aux=True)
+                t = aux[ib]
+                ok = ~torch.isnan(t)
+                loss = loss_fn(logits, ytr_t[ib])
+                if ok.any():
+                    loss = loss + cfg.aux_weight * Fn.smooth_l1_loss(torch.sigmoid(a)[ok], t[ok], beta=0.1)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step(); sched.step()
